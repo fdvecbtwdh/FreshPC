@@ -57,7 +57,8 @@ src-tauri/
     resolver.rs        按 latest.resolver 产出候选下载 URL（含镜像变体；fixed/redirect/
                        github_latest_asset/vendor_api/scrape_page/winget_manifest）
     speedtest.rs       Range 256KB 测速 + 选源顺序
-    download.rs        流式下载、进度事件、低速切源、sha256 校验
+    download.rs        aria2 风格多线程分段下载（Range 并发写 .part）+ 单连接回落、进度事件、
+                       低速切源、sha256 校验
     install.rs         静默安装计划 + ShellExecuteExW(runas) 提权执行
     selfupdate.rs      check_self_update / download_self_update / apply_self_update（助手中转替换自身 + 重启）
 ```
@@ -81,11 +82,13 @@ src-tauri/
 ```json
 {
   "autoUpdateCatalog": true,
-  "pinnedSources": { "steam": "official-fastly" }
+  "pinnedSources": { "steam": "official-fastly" },
+  "downloadConnections": 16
 }
 ```
 
 - `autoUpdateCatalog`：启动时自动更新列表（默认 **true**；关掉后启动不联网、一直用本地缓存）。
+- `downloadConnections`：单文件分段下载的**并发连接数**（默认 **16**，代码里 clamp 到 `1..=32`；缺省/老配置没有该字段时用 16；`1`（或 `0`）= 强制单连接流式下载）。值写坏（字符串/负数/小数/null）只回退这一项默认 16，不会连累其它设置；大于 32 按 32 算。实际连接数还会被文件大小限制（每段最小 1MB，见 §9）。
 - `pinnedSources`：`appId -> 候选源 id`，手动指定源，命中后**跳过自动测速**直接用它作为首选（仍会失败回退到其它源）。
   - 候选源 id 形如 `official-akamai`（官方源）或 `official-akamai@gh-proxy`（镜像变体，`@` 后是 mirrors.json 里的 mirror id）。
   - 写 `source id`（不带 `@`）也能匹配到它的第一个镜像变体。
@@ -101,6 +104,7 @@ src-tauri/
 - `gitlab`：预留（Generic Package Registry 兜底，`enabled:false`，未配置项目）。
 - `official_repo`：`fdvecbtwdh/FreshPC` 的 releases API / 页面地址（自身更新用）。
 - `speedTest`：`rangeBytes=262144`、`rangeHeader=bytes=0-262143`、`windowMs=3000`、`minSpeedBytesPerSec=102400`、`consecutiveLowWindows=2`。
+- 下载并发连接数**不在** `mirrors.json` 里（`mirrors.json` 是可热更新的远端配置，客户端只读缓存），放在用户本地的 `settings.json`：`downloadConnections`（见 §4）。
 - 镜像只在前缀上拼，不在 `apps/*.json` 里列举 N×M 组合。
 
 ## 6. 列表（catalog）
@@ -150,25 +154,36 @@ src-tauri/
   1. `pinnedSources` 命中 → 该源排最前（**跳过自动测速**），其余按 priority 兜底；
   2. 否则：测速 `accepted` 的源按 priority 顺序在前，其余按 priority 在最后（全都不达标也会按 priority 逐个试，不会直接失败）。
 
-## 9. 下载（`download_app(id)`）
+## 9. 下载（`download_app(id)`）—— aria2 风格多线程分段引擎
 
 - 流程：解析候选 → 测速（未手动指定时）→ 按选源顺序逐个试 → 成功即返回。
-- 每个源：`GET`（跟随重定向）→ 流式写 `<缓存目录>/<filename>.part` → 完成后改名为 `<filename>`（原子）。
-- 文件名：最终 URL 最后一段（percent-decode；`?launcherfilename=` 之类查询参数也认），取不到按 `installer.type` 兜底 `<id>-setup.exe|.msi|.zip`。
-- 进度事件 `download://progress`，payload：
+- 引擎（Rust 内置，不引入外部二进制；只用现有 `reqwest`/`tokio`）：
+  1. **探测**（每个候选源一次）：`GET Range: bytes=0-0`（跟随重定向，15s 超时）。
+     - `206` + `Content-Range: bytes 0-0/<total>` → 支持 Range，拿到总大小；
+     - `200` → 服务器忽略 Range：这个响应的 body 就是完整文件，直接复用走单连接（不重下）；
+     - 其它状态 / 206 但 `Content-Range` 是 `*` 拿不到总大小 → 走单连接（单连接自己报 HTTP 错误）。
+  2. **切分**（纯函数 `plan_segments`）：段数 = `min(连接数, total / 1MB)`，每段大小尽量均分（余数给前几段），每段 ≥ `MIN_SPLIT_SIZE`（1MB，aria2 `--min-split-size` 思路）。连接数来自 `settings.json` 的 `downloadConnections`（默认 16，clamp `1..=32`，`1` = 强制单连接）。切不出 ≥2 段（文件 < 2MB 或连接数 1）→ 单连接。
+  3. **并发写同一 `.part`**：先把 `.part` `set_len(total)` 预分配；每段一条独立 `GET Range: bytes=a-b`，worker 各自打开同一个 `.part`、`seek` 到自己的偏移顺序写（`tokio::fs`，Windows 上多句柄不同偏移写同一文件是安全的；不产生一堆分段临时文件、也不需要最后合并）。
+  4. **重试 / 重新切分**（`SegScheduler`，纯逻辑可单测）：每段内部最多 `PER_RANGE_ATTEMPTS=3` 次，失败（网络错误 / 15s 无数据 / 5xx/408/429 / 流提前结束）都从已写偏移 `cursor` 续传（下次 `Range: bytes=cursor-b`）；3 次用尽后把剩余 `[cursor, end)` **重新切两半**塞回队列（最多重切 `MAX_RESPLIT_DEPTH=3` 层，剩余 < 256KB 或层数到顶就直接判该源失败）。4xx（除 408/429）不重试，直接交给重新切分/失败。
+  5. **回落单连接**：任一 worker 收到 `200`（服务器忽略 Range）→ 整个分段方案作废，删 `.part`，按普通 `GET` 单连接重下（`mode=single`）。
+  6. **进度 / 速度 / 低速切源**：`downloaded` = 各连接已写字节之和（`AtomicU64`）；协调器每 100ms tick：每 `speedTest.windowMs`（默认 3s）算一次**总速度**，`< 102400 B/s` 记一次，**连续 2 次**（`consecutiveLowWindows`）低于阈值 → 中止全部连接（`JoinSet::shutdown`）、删 `.part`、事件 `stage=switching`、下一个候选源重头下；中间有一个窗口达标就清零。每 250ms 发一次进度事件（`speedBps` = 总字节增量 / 时间）。
+  7. **完成**：全部段写完 → 顺序读一遍 `.part` 算 sha256（并发乱序写入无法在流里边下边按文件顺序增量哈希，所以比单连接多一遍顺序磁盘读；大文件会多几秒，属实现取舍）→ 校验通过后按 `paths::replace_file` 原子改名为 `<filename>`；sha256 不匹配删 `.part` 并切源（不带 sha256 的源 `verified=null`）。
+  8. **完整性保护**：每个 206 分段响应都校验 `Content-Range` 的起点 == 本次请求的 `cursor`、总大小 == 探测到的 total；对不上（或缺失/`*`/畸形）就不写、记一次失败交给重试/重切，防止代理返回错误区间把内容写到错位偏移。
+- 文件名：探测/最终 URL 最后一段（percent-decode；`?launcherfilename=` 之类查询参数也认），取不到按 `installer.type` 兜底 `<id>-setup.exe|.msi|.zip`。
+- 进度事件 `download://progress`（字段不变，兼容旧前端）：
   ```json
   { "appId": "steam", "sourceId": "official-akamai", "url": "https://…",
     "stage": "probing|downloading|switching|verifying|done|error",
     "downloaded": 123456, "total": 2380800, "speedBps": 130000, "percent": 5.2,
     "message": null }
   ```
-- 低速切源：下载中每 `speedTest.windowMs`（默认 3s）一个窗口，窗口速度 `< 102400 B/s` 记一次；**连续 2 次**低于阈值 → 中止该源（删 `.part`）→ 事件 `stage=switching` → 下一个候选源重头下。中间只要有一个窗口达标计数清零（避免冷启动误判）。
-- 失败/重试情况：HTTP 非 200/206、网络错误、15s 无数据（timeout）、低速、sha256 不匹配（删文件）。
-- sha256：候选源带 `sha256` 就校验（流式计算），不匹配算失败并切源；不带则 `verified=null`。
-- 返回 `DownloadResult`：`filePath` / `fileName` / `sizeBytes` / `sha256`（实测）/ `sha256Expected` / `verified`（`true|null`）/ `version` / `attempts[]`（每个源的 outcome：`ok|http_error|network_error|timeout|low_speed|sha256_mismatch|io_error`，含该源 `bytes`/`speedBps`/`elapsedMs`）/ `elapsedMs`。
-- 落盘：先写 `<file>.part`，完成后覆盖式替换为目标文件（`paths::replace_file`：rename，失败则删目标重试），JSON 的设置/缓存写入用唯一临时文件名 + 原子替换；同类刷新有进程内互斥锁（启动后台刷新与手动刷新不会互相踩）。
+  分段模式下 `stage=downloading` 的第一条事件 `message` 是 `分段下载：N 段 / M 连接`。
+- 失败/重试情况：`outcome` 取值沿用 `ok|http_error|network_error|timeout|low_speed|sha256_mismatch|io_error`。分段模式下某一个范围反复失败 → 重切剩余部分；重切到顶仍失败 → 该源记 `network_error` 并切下一个候选源。
+- 返回 `DownloadResult`：`filePath` / `fileName` / `sizeBytes` / `sha256`（实测）/ `sha256Expected` / `verified`（`true|null`）/ `version` / `attempts[]`（每个源的 outcome，含该源 `bytes`/`speedBps`/`elapsedMs`）/ `elapsedMs`，以及本轮新增的 `mode`（`"segmented"`|`"single"`）/ `connections`（实际并发连接数）/ `segments`（计划分段数，单连接为 0）。
+- 落盘：先写 `<file>.part`，完成后覆盖式替换为目标文件（`paths::replace_file`：rename，失败则删目标重试）；失败/中止路径用 `remove_part`（Windows 上句柄未释放时短暂重试删除）清掉 `.part`。JSON 的设置/缓存写入用唯一临时文件名 + 原子替换；同类刷新有进程内互斥锁。
 - 同一个 `appId` 同时只允许一个下载（否则报错）。
 - 不内嵌安装包；下载完的包留在缓存目录，下次直接安装。
+- 说明：不做跨进程断点续传（`.part` 不保留进度元数据，失败即删）；本次范围是「同一次下载内」的并发分段 + 重试 + 重切。
 
 ## 10. 安装（`install_app(id)`）
 
@@ -228,7 +243,7 @@ src-tauri/
 | `refresh_mirrors` | — | `MirrorRefreshResult { updated, rawCdnCount, prefixMirrorCount, updatedAt, via, error }` |
 | `resolve_sources` | `{ id }` | `ResolvedSources { appId, appName, resolverKind, version, supported, note, candidates[] }` |
 | `probe_sources` | `{ id }` | `ProbeResult[] { id, url, status, ok, accepted, bytes, elapsedMs, ttfbMs, speedBps, error }` |
-| `download_app` | `{ id }` | `DownloadResult` |
+| `download_app` | `{ id }` | `DownloadResult`（含 `mode` / `connections` / `segments`，见 §9） |
 | `install_app` | `{ id }` | `InstallResult` |
 | `check_self_update` | — | `SelfUpdateInfo` |
 | `download_self_update` | `{ asset? }` | `SelfUpdateDownload { currentVersion, latestVersion, assetName, url, filePath, sizeBytes, sha256, todo }` |
@@ -280,6 +295,18 @@ src-tauri/
 - `FRESHPC_BUILD_VERSION=0.1.0.7 cargo test selfupdate::`：**14 passed, 0 failed**（exit 0），`current_version()` 断言等于 `0.1.0.7`；`0.1.0.7` 自检同版 `updateAvailable=false`、`0.1.0.8` 才算更新。
 - `FRESHPC_BUILD_VERSION=abc cargo check`：exit 101，build.rs 报 `FRESHPC_BUILD_VERSION 'abc' 非法`（CI 传错值会直接构建失败）。
 - 未验证：CI 真跑一次（`tauri build` 在 runner 上把注入值编译进 release exe、打包步骤 `Contains(version)` 校验）——需 workflow 进 main 后看 Actions。
+
+**2027-01-01 补：aria2 风格多线程分段下载引擎（`download.rs`）**
+
+- 设计见 §9：探测（`Range: bytes=0-0`）→ 切分（`downloadConnections` 默认 16 / 上限 32 / 每段最小 1MB）→ 每段一条独立 Range GET 并发写同一预分配 `.part` 的不同偏移 → 段内失败从已写偏移续传重试 3 次 → 用尽则把剩余部分重新切两半（最多 3 层，剩余 <256KB 放弃）→ 任一连接收到 `200` 整体回落单连接；低速窗口（总速度）与进度事件语义不变。
+- `settings.json` 新增 `downloadConnections`（默认 16，clamp `1..=32`；`1` = 单连接）。未改 `mirrors.json`（它是远端可热更新配置，仓库外的文件不在本轮改动范围）；`DownloadResult` 新增 `mode` / `connections` / `segments` 三个字段（进度事件字段未变）。
+- `cargo test`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`）：**70 passed, 0 failed, 7 ignored**（exit 0）。新增单测 14 个：`clamp_connections_bounds`、`plan_segments_none_for_small_or_single_connection`、`plan_segments_respects_min_split_size_and_connection_cap`、`plan_segments_cover_all_bytes_exactly_once`、`parse_content_range_total_cases`、`parse_content_range_full`、`content_range_validation_rejects_misaligned_or_unknown_ranges`、`decide_plan_segmented_vs_single_fallback`、`range_status_actions_cover_retry_fallback_and_fail`、`retry_backoff_counts_exact_attempt_budget`、`scheduler_resplits_failed_segment_and_still_covers_all_bytes`、`scheduler_gives_up_when_remainder_small_or_depth_exhausted`、`scheduler_depth_two_failure_splits_again_until_depth_limit`；`settings::tests::invalid_download_connections_only_resets_that_field` + 补了 `downloadConnections` 缺省/显式解析。
+- live（联网）：`cargo test live_download_steam -- --ignored --nocapture --test-threads=1` → **2 passed**（exit 0，加 Content-Range 校验后的最终版本也重跑过）：
+  - `live_download_steam_multithread_matches_single`：SteamSetup.exe 2,380,800 字节，`mode=segmented connections=2 segments=2`（2.27MB 按 1MB 最小段切成 2 段），`sha256=7d365453…a12bcb` 与清单一致、`verified=Some(true)`，11.2s；强制单连接对照 `mode=single segments=0` 同 sha256 同大小、13.7s；两条路径结果逐字节一致。
+  - `live_download_steam`（默认 settings 连接数）：两次运行里都是 `official-fastly` 在分段下载中总速度只有 42–47KB/s → 连续 2 个窗口后 `low_speed` 切源 → `official-akamai` 成功（说明分段路径的低速切源生效）。
+- `npm run tauri build`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`，worktree 里 `npm install` 后）：**exit 0**，产物 `F:\freshpc-core2-target\release\freshpc.exe`，**3,623,424 字节（3.46 MB）**；上轮同 target 里是 3,559,424 字节（3.39 MB），**+64,000 字节（+1.8%）**，没有新增依赖（Cargo.toml / Cargo.lock 未改）。
+- 独立 reviewer 子代理审查后按发现补的加固：① 每个 206 分段响应校验 `Content-Range` 起点/总大小（`content_range_matches`，不符就不写，防错位写入）；② 分段模式的低速窗口改为「收到第一个 body 字节后才开始计窗口」，避免慢建连/TTFB 被误判 `low_speed`（和单连接语义对齐）；③ `downloadConnections` 宽容反序列化：字段写坏只回退这个字段默认 16（数字超上限 clamp 32），不再让整份 `settings.json` 回退默认。
+- 未验证 / 已知边界：真实服务器忽略 Range 返回 `200` 的回落路径只有单测（`decide_plan` / `range_status_action`）覆盖，没找到现成的 200-忽略-Range 公网源做 live 验证；真实网络里「段内重试 → 重新切分剩余」也只有单测（调度器单测覆盖覆盖完整性/放弃条件），live 中只观察到了低速切源；不做跨进程断点续传（失败即删 `.part`）；分段路径完成后多一遍顺序读盘算 sha256（见 §9 第 7 条，已知取舍）。
 
 ## 14. 已知 TODO / 留给下一轮
 

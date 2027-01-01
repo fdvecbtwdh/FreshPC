@@ -247,6 +247,64 @@ mod live_tests {
         assert!(std::path::Path::new(&r.file_path).exists());
     }
 
+    /// 多连接分段下载 live 测试：SteamSetup.exe（2,380,800 字节，Steam CDN 支持 Range）。
+    /// 默认连接数（每段最小 1MB → 实际 2 段）分段下完 → 校验 sha256 与清单一致；
+    /// 再强制单连接下一次，确认两条路径的结果逐字节一致。
+    #[tokio::test]
+    #[ignore]
+    async fn live_download_steam_multithread_matches_single() {
+        const STEAM_SHA: &str =
+            "7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb";
+
+        let seg = crate::download::download_app_headless_with_connections("steam", 16)
+            .await
+            .expect("分段下载 steam");
+        println!(
+            "segmented: mode={} connections={} segments={} size={} sha256={} verified={:?} source={} elapsed={}ms",
+            seg.mode,
+            seg.connections,
+            seg.segments,
+            seg.size_bytes,
+            seg.sha256,
+            seg.verified,
+            seg.source_id,
+            seg.elapsed_ms
+        );
+        for a in &seg.attempts {
+            println!(
+                "  attempt {} -> {} ({} bytes, {} B/s, err={:?})",
+                a.source_id, a.outcome, a.bytes, a.speed_bps, a.error
+            );
+        }
+        assert_eq!(seg.mode, "segmented", "Steam CDN 支持 Range，应走多连接分段");
+        assert!(seg.segments >= 2, "segments={}", seg.segments);
+        assert_eq!(seg.size_bytes, 2380800);
+        assert_eq!(seg.sha256, STEAM_SHA, "分段下载内容 sha256");
+        assert_ne!(seg.verified, Some(false));
+
+        let single = crate::download::download_app_headless_with_connections("steam", 1)
+            .await
+            .expect("单连接下载 steam");
+        println!(
+            "single: mode={} connections={} segments={} size={} sha256={} verified={:?} elapsed={}ms",
+            single.mode,
+            single.connections,
+            single.segments,
+            single.size_bytes,
+            single.sha256,
+            single.verified,
+            single.elapsed_ms
+        );
+        assert_eq!(single.mode, "single");
+        assert_eq!(single.segments, 0);
+        assert_eq!(single.size_bytes, seg.size_bytes);
+        assert_eq!(
+            single.sha256, seg.sha256,
+            "分段下载与单连接下载必须逐字节一致"
+        );
+        assert!(std::path::Path::new(&seg.file_path).exists());
+    }
+
     #[tokio::test]
     #[ignore]
     async fn live_resolve_vendor_scrape_winget() {
