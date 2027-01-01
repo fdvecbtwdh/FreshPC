@@ -1,0 +1,81 @@
+{
+  "id": "bandizip",
+  "name": "Bandizip",
+  "nameZh": "Bandizip",
+  "userInput": "Bandizip",
+  "vendor": "Bandisoft International Inc.",
+  "officialSite": "https://www.bandisoft.com/bandizip/",
+  "downloadPage": "https://www.bandisoft.com/bandizip/",
+  "wingetId": "Bandisoft.Bandizip",
+  "msstoreId": null,
+  "localVersion": "7.09",
+  "installer": {
+    "type": "exe",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "8.03",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官网 Bandizip 页写着「Latest version: v8.03 - December 20, 2026」；页面 Free Download 按钮是 https://www.bandisoft.com/bandizip/dl.php?web → 302 到 bandisoft.okconnect.cn/bandizip/BANDIZIP-SETUP-STD-X64.EXE?auth_key=…&crc=…（实测跟随后 200，12,788,784 字节）。另有官方固定名直链 https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE（实测 200，同样 12,788,784 字节；winget manifest 用的就是它）。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://www.bandisoft.com/bandizip/dl.php?web",
+      "match": "BANDIZIP-SETUP-STD-X64.EXE"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 bandisoft.com / bandisoft.app / bandisoft.okconnect.cn（厂商 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-redirect",
+      "kind": "official",
+      "url": "https://www.bandisoft.com/bandizip/dl.php?web",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 12788784,
+      "priority": 1,
+      "enabled": true,
+      "note": "官网 Free Download 按钮（按地区 302 到对应 CDN，带 auth_key 和 crc 参数）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "302 → https://bandisoft.okconnect.cn/bandizip/BANDIZIP-SETUP-STD-X64.EXE?auth_key=1798800610-0-0-64ab261ec5e1a1afb85169136aa65658&crc=f6d6dd28，跟随后 200，12788784 字节" }
+    },
+    {
+      "id": "official-fixed",
+      "kind": "official",
+      "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-X64.EXE",
+      "template": null,
+      "versioned": false,
+      "sha256": "2680c492e62ff3e09d886d5f66f87e0eca96df157bfb074e30b563da11d898a2",
+      "sizeBytes": 12788784,
+      "priority": 2,
+      "enabled": true,
+      "note": "固定名滚动链接（winget manifest Bandisoft.Bandizip 8.03 用的就是它）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "12788784 字节，application/x-msdownload；sha256 来自 winget manifest 8.03" }
+    },
+    {
+      "id": "official-fixed-arm64",
+      "kind": "official",
+      "url": "https://bandisoft.app/bandizip/BANDIZIP-SETUP-STD-A64.EXE",
+      "template": null,
+      "versioned": false,
+      "sha256": "df35f221c2bd322d03bd40454174090d43fb67db41011e53ed577ff89b8e583f",
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": false,
+      "note": "ARM64 安装包（winget manifest 里的第二个资产），未单独实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链（厂商 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "只收官方安装包。官网 Free Download 与 winget 拿到的都是 Bandizip Standard（免费版，功能有限制/带广告）；Professional 专业版要官网买 License。本清单不含任何破解、注册机、破解补丁，也不要找「免广告版」。本机 Bandizip 7.09（C:\\Program Files\\Bandizip）。安装包 BANDIZIP-SETUP-STD-X64.EXE 前 3MB 是 7z SFX 结构（没看到 NSIS/Inno 签名）；winget manifest 给的静默参数是 Silent: /S、SilentWithProgress: /auto。",
+  "ambiguities": ["免费版（Standard，BANDIZIP-SETUP-STD-X64.EXE）vs 专业版（付费 License）：清单只收官方 Standard 安装包，专业版请到官网购买，不接受任何破解/注册机/补丁。", "官网只挂最新 8.03；本机 7.09 对应版本的官方安装包本轮没找到（要旧版只能自建备份）。"]
+}

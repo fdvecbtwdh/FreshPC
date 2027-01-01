@@ -1,0 +1,68 @@
+{
+  "id": "wechat",
+  "name": "WeChat",
+  "nameZh": "微信",
+  "userInput": "微信 WeChat",
+  "vendor": "腾讯科技（深圳）有限公司 (Tencent)",
+  "officialSite": "https://windows.weixin.qq.com/",
+  "downloadPage": "https://windows.weixin.qq.com/?lang=zh_CN",
+  "wingetId": "Tencent.WeChat.Universal",
+  "msstoreId": null,
+  "localVersion": "4.2.1.11",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "4.2.2.16",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官方下载页（windows.weixin.qq.com）HTML 里直接写着两条链接：新版 4.x「下载 4.2.2 (64位)」→ https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_4.2.2.exe（文件名只到第三段版本号；页面显示 4.2.2，winget 记 4.2.2.16）；旧 3.9「下载 3.9.12」→ https://dldir1v6.qq.com/weixin/Windows/WeChatSetup_x86.exe（同目录另有 64 位的滚动名 WeChatSetup.exe）。4.x 没有不带版本号的文件名。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://windows.weixin.qq.com/?lang=zh_CN",
+      "match": "WeChatWin_([0-9]+\\.[0-9]+\\.[0-9]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 dldir1v6.qq.com（腾讯 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-4x",
+      "kind": "official",
+      "url": "https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_4.2.2.exe",
+      "template": "https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_{VERSION3}.exe",
+      "versioned": true,
+      "sha256": "6712eddbd45b1f6bec94990f3ffb462643bc7401515e92fbdef7b8c7984c1b00",
+      "sizeBytes": 262174896,
+      "priority": 1,
+      "enabled": true,
+      "note": "{VERSION3} 是前三段版本号（4.2.2）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "262174896 字节，application/octet-stream；sha256 来自 winget manifest Tencent.WeChat.Universal 4.2.2.16（InstallerUrl 同一 URL）" }
+    },
+    {
+      "id": "official-legacy-3.9",
+      "kind": "official",
+      "url": "https://dldir1v6.qq.com/weixin/Windows/WeChatSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": "c29fc05630cfc95ef6483f6b5b52aabfe74265bb260e210e78ae437d305d8990",
+      "sizeBytes": 283125176,
+      "priority": 2,
+      "enabled": false,
+      "note": "旧 3.9 线的滚动文件名（winget 包 Tencent.WeChat 3.9.12.57 用的就是它；页面上的 WeChatSetup_x86.exe 是同目录另一个文件，Win7 用户可能需要）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "283125176 字节，application/octet-stream" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机微信 4.2.1.11（C:\\Program Files\\Tencent\\Weixin），安装器是 NSIS（nullsoft）。4.x 安装包文件名只到第三段版本号（WeChatWin_4.2.2.exe），第四段只在页面显示与 winget 版本号里。页面另写「适用于 Windows7 及以上版本」与 3.9.12 分支。",
+  "ambiguities": ["微信 4.x 与 3.9.x 两条线并存：winget 把 3.9.12.57 记成 Tencent.WeChat、把 4.2.2.16 记成 Tencent.WeChat.Universal；清单按本机 4.2.1.11 收 Universal。", "官网页面标 4.2.2，winget 记 4.2.2.16，本机是 4.2.1.11。"]
+}

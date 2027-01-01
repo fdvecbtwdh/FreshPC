@@ -1,0 +1,67 @@
+{
+  "id": "obs-studio",
+  "name": "OBS Studio",
+  "nameZh": "OBS Studio",
+  "userInput": "OBS Studio",
+  "vendor": "OBS Project",
+  "officialSite": "https://obsproject.com/",
+  "downloadPage": "https://obsproject.com/download",
+  "wingetId": "OBSProject.OBSStudio",
+  "msstoreId": null,
+  "localVersion": "32.2.2",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "33.1.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本：OBS-Studio-{VERSION}-Windows-x64-Installer.exe。取最新：GitHub API repos/obsproject/obs-studio/releases/latest → tag_name + assets（当前 33.1.0，2026-12-29；同一 release 还有便携 zip 与 arm64）。obsproject.com/download 的按钮指向该 release。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/obsproject/obs-studio/releases/latest",
+      "assetPattern": "OBS-Studio-{VERSION}-Windows-x64-Installer.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方安装包在 GitHub Releases（obsproject/obs-studio），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/obsproject/obs-studio/releases/download/33.1.0/OBS-Studio-33.1.0-Windows-x64-Installer.exe",
+      "template": "https://github.com/obsproject/obs-studio/releases/download/{VERSION}/OBS-Studio-{VERSION}-Windows-x64-Installer.exe",
+      "versioned": true,
+      "sha256": "dd4ad6c5de5ed5ed0883d96b7eb537dae3184b99e873c8d705895b7530d1171d",
+      "sizeBytes": 194166512,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，194166512 字节；sha256 来自 GitHub API digest，与 winget manifest OBSProject.OBSStudio 33.1.0 一致" }
+    },
+    {
+      "id": "github-portable-zip",
+      "kind": "github_release",
+      "url": "https://github.com/obsproject/obs-studio/releases/download/33.1.0/OBS-Studio-33.1.0-Windows-x64.zip",
+      "template": "https://github.com/obsproject/obs-studio/releases/download/{VERSION}/OBS-Studio-{VERSION}-Windows-x64.zip",
+      "versioned": true,
+      "sha256": "1b2d33a68e3177683ea16e317952d6174628b396e4470c2ecbec28ba7bd87824",
+      "sizeBytes": 236405068,
+      "priority": 2,
+      "enabled": false,
+      "note": "便携版 zip（不解压安装，直接跑）",
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "在 33.1.0 release 资产列表里，size 236405068，未单独下载" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 OBS Studio 32.2.2。winget manifest 的 InstallerUrl 是同一个 GitHub 资产（nullsoft，静默 /S）。",
+  "ambiguities": []
+}

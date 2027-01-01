@@ -1,0 +1,81 @@
+{
+  "id": "baidunetdisk",
+  "name": "Baidu Netdisk",
+  "nameZh": "百度网盘",
+  "userInput": "百度网盘",
+  "vendor": "北京度友科技有限公司 (Baidu)",
+  "officialSite": "https://pan.baidu.com/",
+  "downloadPage": "https://pan.baidu.com/download",
+  "wingetId": "Baidu.BaiduNetdisk",
+  "msstoreId": null,
+  "localVersion": "8.6.0",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "8.11.7.101",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网下载页 pan.baidu.com/download 是 JS 渲染、不在 HTML 里吐最新直链（页面 bundle 里还硬编码着 7.45.2.1 的旧链接），所以最新版取 winget manifest Baidu.BaiduNetdisk 的最新版本目录（当前 8.11.7）→ InstallerUrl：x64 是 https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe，32 位是 .../yunguanjia/BaiduNetdisk_8.11.7.101.exe。没有滚动文件名（BaiduNetdisk.exe / BaiduNetdisk_x64.exe 都 404）。",
+    "resolver": {
+      "kind": "winget_manifest",
+      "wingetId": "Baidu.BaiduNetdisk",
+      "assetPattern": "BaiduNetdisk_{VERSION}_x64.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 issuepcdn.baidupcs.com（百度 CDN，非 GitHub），gh-proxy 代理不到；直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-x64",
+      "kind": "official",
+      "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe",
+      "template": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_{VERSION}_x64.exe",
+      "versioned": true,
+      "sha256": "ee21dc6282759302ddeb5bed14f308b03ed0e10bae8e95bb04a79d1c679eae78",
+      "sizeBytes": 560572648,
+      "priority": 1,
+      "enabled": true,
+      "note": "x64 安装包；URL 与 sha256 来自 winget manifest Baidu.BaiduNetdisk 8.11.7",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "HEAD 被拒（405），Range GET 302 到 antpcdn.com 后 206，560572648 字节，application/x-msdownload" }
+    },
+    {
+      "id": "official-x86",
+      "kind": "official",
+      "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/BaiduNetdisk_8.11.7.101.exe",
+      "template": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/BaiduNetdisk_{VERSION}.exe",
+      "versioned": true,
+      "sha256": "743cd53655044f026e017d579a1cfbf4e43d71f6be88bb95faebbde01f70e13d",
+      "sizeBytes": 516279968,
+      "priority": 2,
+      "enabled": false,
+      "note": "32 位安装包（winget manifest 也列了它）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "302 后 206，516279968 字节" }
+    },
+    {
+      "id": "official-page-old",
+      "kind": "official",
+      "url": "https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/BaiduNetdisk_7.45.2.1.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 408513144,
+      "priority": 3,
+      "enabled": false,
+      "note": "官网下载页 JS bundle 里硬编码的旧链接（7.45.2.1，2024-11-25）——页面没更新，别用它当最新版",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "302 后 206，408513144 字节" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链（百度 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机百度网盘 8.6.0（安装目录在 %APPDATA%\\baidu\\BaiduNetdisk）。官网下载页实测 200，但最新直链只能从 winget manifest 取；页面里另一个 href 是 issuecdn.baidupcs.com/issue/netdisk/yunguanjia/channel/BaiduNetdisk_bydh_7.43.0.4.exe（合作渠道包，更旧）。安装器 NSIS（nullsoft）。",
+  "ambiguities": ["官网不吐最新直链（页面 JS bundle 停在 7.45.2.1），清单的版本号与 URL 取自 winget manifest Baidu.BaiduNetdisk 8.11.7。", "该 CDN 不接受 HEAD（返回 405），实测用 Range GET。"]
+}

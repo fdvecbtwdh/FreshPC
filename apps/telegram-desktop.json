@@ -1,0 +1,67 @@
+{
+  "id": "telegram-desktop",
+  "name": "Telegram Desktop",
+  "nameZh": "Telegram Desktop",
+  "userInput": "Telegram Desktop",
+  "vendor": "Telegram FZ-LLC",
+  "officialSite": "https://desktop.telegram.org/",
+  "downloadPage": "https://desktop.telegram.org/",
+  "wingetId": "Telegram.TelegramDesktop",
+  "msstoreId": null,
+  "localVersion": "7.3.3",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "7.6.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "两条线：① 官方滚动入口 https://telegram.org/dl/desktop/win64（本机网络连不通 telegram.org，HEAD 超时，没能实测它 302 到哪里）；② GitHub release telegramdesktop/tdesktop：tag v{VERSION}，资产 td-setup-win-x64-{VERSION}.exe（同一 release 还有 x86/arm 安装包、td-portable 便携 zip；winget 用的就是这个资产）。取最新：GitHub API repos/telegramdesktop/tdesktop/releases/latest。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/telegramdesktop/tdesktop/releases/latest",
+      "assetPattern": "td-setup-win-x64-{VERSION}.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "安装包在 GitHub Releases（telegramdesktop/tdesktop，官方发布渠道），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/telegramdesktop/tdesktop/releases/download/v7.6.0/td-setup-win-x64-7.6.0.exe",
+      "template": "https://github.com/telegramdesktop/tdesktop/releases/download/v{VERSION}/td-setup-win-x64-{VERSION}.exe",
+      "versioned": true,
+      "sha256": "d5ab9a27e8d1a144e7b1c5b83b366e94ee933e8d2906f1a5c075c628cd525870",
+      "sizeBytes": 71542088,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，71542088 字节；sha256 来自 GitHub API digest，与 winget manifest Telegram.TelegramDesktop 7.6.0 一致" }
+    },
+    {
+      "id": "official-rolling",
+      "kind": "official",
+      "url": "https://telegram.org/dl/desktop/win64",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": false,
+      "note": "官网下载页的滚动入口（不带版本号）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 0, "note": "本机网络连不通 telegram.org / desktop.telegram.org / t.me（curl 超时 rc=28），没拿到 302 与文件信息" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 Telegram Desktop 7.3.3（%APPDATA%\\Telegram Desktop）。本机网络到 telegram.org / desktop.telegram.org / t.me 全部超时，所以官方滚动入口没法实测；GitHub 的 tdesktop release 资产实测 206 且与 winget manifest 一致。",
+  "ambiguities": ["官方滚动链接 telegram.org/dl/desktop/win64 在本机不可达，无法确认它当前是否 302 到同一个 GitHub 资产；清单以 GitHub release 为主源。"]
+}

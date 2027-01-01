@@ -1,0 +1,94 @@
+{
+  "id": "dingtalk",
+  "name": "DingTalk",
+  "nameZh": "钉钉",
+  "userInput": "钉钉 DingTalk",
+  "vendor": "钉钉（中国）信息技术有限公司 / Alibaba (China) Network Technology Co.,Ltd.",
+  "officialSite": "https://www.dingtalk.com/",
+  "downloadPage": "https://www.dingtalk.com/download",
+  "wingetId": "Alibaba.DingTalk.Mainland",
+  "msstoreId": "XPDDXZKH816B14",
+  "localVersion": "8.3.40-Release.260630007",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "8.3.40",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官网下载页的 Windows 主按钮不是直链：点下去是 https://www.dingtalk.com/win/d/ → 302 到 https://dtapp-pub.dingtalk.com/dingtalk-desktop/win_downloader/20261223142238/dingtalk_downloader.exe（在线下载器，5,373,800 字节，2026-12-23 更新；这个 /win/d/ 地址本机用 Orca 浏览器在页面上点出来的，curl 也能直接复现 302）。页面静态 HTML 里唯一完整的安装包链接是「Windows 无障碍版」DingTalk_v8.2.0.260119001.exe（460,186,048 字节，实测 200）。客户端版本号官方直链里读不到，只能以本机已装的 8.3.40-Release.260630007 为最新已知。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://www.dingtalk.com/win/d/",
+      "match": "dingtalk_downloader.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链是 dingtalk.com/win/d/ 的 302 → dtapp-pub.dingtalk.com 上的在线下载器（非 GitHub，不可镜像）；官网不再静态给完整安装包，离线兜底必须人工自建备份。"
+  },
+  "sources": [
+    {
+      "id": "official-redirect",
+      "kind": "official",
+      "url": "https://www.dingtalk.com/win/d/",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "note": "官网 Windows 主下载入口（滚动重定向）",
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 302, "note": "302 → https://dtapp-pub.dingtalk.com/dingtalk-desktop/win_downloader/20261223142238/dingtalk_downloader.exe；地址在官网下载页用 Orca 浏览器点击 Windows 项拿到（JS 生成的跳转）" }
+    },
+    {
+      "id": "official-downloader",
+      "kind": "official",
+      "url": "https://dtapp-pub.dingtalk.com/dingtalk-desktop/win_downloader/20261223142238/dingtalk_downloader.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 5373800,
+      "priority": 2,
+      "enabled": true,
+      "note": "在线下载器（不是完整安装包）；路径里的 20261223142238 是构建时间戳",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-0", "status": 206, "note": "5373800 字节，Last-Modified 2026-12-23 06:24:04 GMT，Content-MD5(base64) 5hVwGtzG34ftND/LX7GBUw==，ETag e615701adcc6df87ed343fcb5fb18153" }
+    },
+    {
+      "id": "official-accessibility-installer",
+      "kind": "official",
+      "url": "https://dtapp-cast.dingtalk.com/202908242023/4090273bee39319286ee77436ca0b845/dingtalk-desktop/win_installer/Release/DingTalk_v8.2.0.260119001.exe",
+      "template": null,
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 460186048,
+      "priority": 3,
+      "enabled": false,
+      "note": "官网静态 HTML 里唯一的完整安装包链接（Windows 无障碍版，8.2.0.260119001）；不是主推包，版本也落后",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "460186048 字节，application/x-msdownload；URL 来自页面内嵌 JSON 的 winAccessibilityDownloadLink" }
+    },
+    {
+      "id": "official-download-page",
+      "kind": "official",
+      "url": "https://www.dingtalk.com/download",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 52518,
+      "priority": 4,
+      "enabled": false,
+      "note": "官网下载页（JS 渲染；静态 HTML 只有 winAccessibilityDownloadLink）",
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 200, "note": "52518 字节 HTML；Windows/ARM64/无障碍版三个按钮都由 JS 渲染" }
+    }
+  ],
+  "backup": {
+    "required": true,
+    "why": "官方 Windows 主下载只给在线下载器（stub，5.4MB），完整安装包没有稳定直链（页面只静态给一个 8.2.0 无障碍版）；要离线安装/兜底必须人工拿到完整包并自建备份。",
+    "targets": ["own_github_backup", "own_gitlab"]
+  },
+  "notes": "本机钉钉 8.3.40-Release.260630007（C:\\Program Files (x86)\\DingDing，Publisher Alibaba (China) Network Technology Co.,Ltd.）。官网下载页还列 Windows ARM64 版、macOS 版入口；页面另给了 Microsoft Store 链接 XPDDXZKH816B14。",
+  "ambiguities": ["winget 的 Alibaba.DingTalk.Mainland 清单停在 7.1.0-Release.10199111（2023-10-30），远落后于本机 8.3.40；Alibaba.DingTalk.Overseas 追到 8.3.10-Release.260413002，但 InstallerUrl 指向 Release/overseas/DingTalk_v8.2.13.260209001.exe（海外构建）。winget-pkgs issue #362604 记录过这两个包互相串改的问题。", "官方只发在线下载器，客户端实际版本号（8.3.40）只能从已装客户端读到；官网静态完整包是无障碍版 8.2.0。", "Windows 主按钮的跳转地址 /win/d/ 是页面 JS 生成的，必须带浏览器/JS 才能拿到（本机用 Orca 浏览器点出来，curl 直接请求 /win/d/ 也能 302）。"]
+}

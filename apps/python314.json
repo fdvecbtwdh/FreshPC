@@ -1,0 +1,67 @@
+{
+  "id": "python314",
+  "name": "Python 3.14",
+  "nameZh": "Python 3.14",
+  "userInput": "Python 3.14",
+  "vendor": "Python Software Foundation",
+  "officialSite": "https://www.python.org/",
+  "downloadPage": "https://www.python.org/downloads/windows/",
+  "wingetId": "Python.Python.3.14",
+  "msstoreId": null,
+  "localVersion": "3.14.6",
+  "installer": {
+    "type": "burn",
+    "silentArgs": "/quiet InstallAllUsers=0 PrependPath=1 Include_test=0",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "3.14.11",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "抓 https://www.python.org/downloads/windows/ 页面里 3.14.x 那一节（页面顶部的「Latest Python 3 Release」是另一个分支，当前 3.15.3，别拿它）→ 取 https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe；或读 winget manifest Python.Python.3.14 的最新目录（同一 URL）。没有滚动文件名。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://www.python.org/downloads/windows/",
+      "match": "python-3\\.14\\.([0-9]+)-amd64\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "安装包在 python.org 的 /ftp/（非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-amd64",
+      "kind": "official",
+      "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe",
+      "template": "https://www.python.org/ftp/python/{VERSION}/python-{VERSION}-amd64.exe",
+      "versioned": true,
+      "sha256": "6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae",
+      "sizeBytes": 33396784,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "33396784 字节，application/octet-stream；sha256 来自 winget manifest Python.Python.3.14 3.14.11" }
+    },
+    {
+      "id": "official-release-page",
+      "kind": "official",
+      "url": "https://www.python.org/downloads/release/python-31411/",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 52952,
+      "priority": 2,
+      "enabled": false,
+      "note": "3.14.11 的 release 页（列出 Windows/macOS 各安装包与校验值）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "52952 字节 HTML" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有稳定官方直链（python.org/ftp），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机 Python 3.14.6（python.org 安装器，注册表里还有 3.12.10）。winget 包 Python.Python.3.14 的 InstallerType 是 burn（WiX Burn 的 exe），同时给出 32 位 python-3.14.11.exe、arm64 与便携 zip。",
+  "ambiguities": ["python.org 当前最新的 Python 3 是 3.15.3；清单按用户给的 3.14 分支收（wingetId Python.Python.3.14）。", "静默参数 /quiet InstallAllUsers=0 PrependPath=1 Include_test=0 是 python.org 文档常见写法，winget manifest 未写 InstallerSwitches，本机也没实测。"]
+}

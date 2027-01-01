@@ -1,0 +1,81 @@
+{
+  "id": "formatfactory",
+  "name": "FormatFactory",
+  "nameZh": "格式工厂",
+  "userInput": "FormatFactory 格式工厂",
+  "vendor": "Free Time (pcfreetime.com)",
+  "officialSite": "https://www.pcfreetime.com/",
+  "downloadPage": "https://www.pcfreetime.com/formatfactory/index.php?language=cn",
+  "wingetId": null,
+  "msstoreId": null,
+  "localVersion": "5.12.0.0",
+  "installer": {
+    "type": "exe",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "5.22.0.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网 FormatFactory 中文页（http://www.pcfreetime.com/formatfactory/index.php?language=cn，实测 200）HTML 里直接写着 href=\"http://download.pcfreetime.com/FFSetup5.22.0.0.exe\"（当前 5.22.0.0，170,588,782 字节，实测 206）；页面还列了更旧的 http://public.pcfreetime.com/FFSetup4.10.5.0.exe 和 /public/FFSetupLatest.exe.torrent。没有不带版本名的 exe（public.pcfreetime.com/pure/FFSetupPureLatest.exe 实测 404）。注意 index.html 返回的是宝塔默认空白页，要用 index.php。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "http://www.pcfreetime.com/formatfactory/index.php?language=cn",
+      "match": "FFSetup([0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 download.pcfreetime.com（厂商自建 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-download",
+      "kind": "official",
+      "url": "http://download.pcfreetime.com/FFSetup5.22.0.0.exe",
+      "template": "http://download.pcfreetime.com/FFSetup{VERSION}.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 170588782,
+      "priority": 1,
+      "enabled": true,
+      "note": "官网 FormatFactory 页面的 href；只能拿到大小，页面没公布哈希",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "170588782 字节，application/octet-stream" }
+    },
+    {
+      "id": "official-old-4.10",
+      "kind": "official",
+      "url": "http://public.pcfreetime.com/FFSetup4.10.5.0.exe",
+      "template": null,
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": false,
+      "note": "官网页面上还挂着的旧版链接（4.10.5.0），未单独实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
+    },
+    {
+      "id": "official-torrent",
+      "kind": "official",
+      "url": "http://www.pcfreetime.com/public/FFSetupLatest.exe.torrent",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": false,
+      "note": "官网页面上给的 /public/FFSetupLatest.exe.torrent（种子），未实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链（厂商 CDN），但非 GitHub 不可镜像、且官网不公布哈希；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机 FormatFactory 5.12.0.0（Publisher FreeTime）。没有 winget 包（winget search FormatFactory 无结果）。安装包前 3MB 是 7z SFX 自解压结构（没看到 NSIS/Inno 签名），静默参数未知。官网首页 http://www.pcfreetime.com/ 实测 200，但页内的 download.php / freedownload.php 都是 404；/formatfactory/index.html 返回宝塔默认空白页。",
+  "ambiguities": ["官网下载入口在 formatfactory/index.php（中文页）；旧的 index.html 是宝塔默认页，download.php / freedownload.php 也 404。", "安装器是 7z SFX，静默参数未公开（清单留 null）；官网也不公布 sha256。"]
+}

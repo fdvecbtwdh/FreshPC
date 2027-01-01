@@ -1,0 +1,81 @@
+{
+  "id": "nodejs",
+  "name": "Node.js LTS",
+  "nameZh": "Node.js LTS",
+  "userInput": "Node.js LTS",
+  "vendor": "OpenJS Foundation",
+  "officialSite": "https://nodejs.org/",
+  "downloadPage": "https://nodejs.org/en/download",
+  "wingetId": "OpenJS.NodeJS.LTS",
+  "msstoreId": null,
+  "localVersion": "24.18.0",
+  "installer": {
+    "type": "wix",
+    "silentArgs": "msiexec /i node-v<ver>-x64.msi /qn /norestart",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "26.15.1",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官方版本索引 JSON：GET https://nodejs.org/dist/index.json，取第一条 lts 非 false 的记录（当前 v26.15.1，lts=Lithium，2026-12-17）→ https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-x64.msi。没有不带版本号的固定文件名，nodejs.org 也没有 GitHub 安装包资产。Node 24 线（Krypton）仍在维护，当前最新 v24.24.0。",
+    "resolver": {
+      "kind": "vendor_api",
+      "url": "https://nodejs.org/dist/index.json",
+      "jsonField": "第一条 lts != false 的记录",
+      "versionField": "version"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "安装包在 nodejs.org 自家 dist 服务器（非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-index",
+      "kind": "official_api",
+      "url": "https://nodejs.org/dist/index.json",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 342958,
+      "priority": 1,
+      "enabled": true,
+      "note": "342958 字节 JSON 数组，每项 {version,date,files,lts,npm,v8,uv,...}；lts 字段是代号（Lithium=26 线、Krypton=24 线）或 false",
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 200, "note": "实测 200；解析出 lts 最新 = v26.15.1 (lts=Lithium)，Node 24 线最新 = v24.24.0" }
+    },
+    {
+      "id": "official-msi-x64",
+      "kind": "official",
+      "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-x64.msi",
+      "template": "https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-x64.msi",
+      "versioned": true,
+      "sha256": "23756b66f3818ec4a8eeb205eb7088c9559b126444cb1f63351bbe9dce78ff82",
+      "sizeBytes": 36802560,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "36802560 字节，Content-Type application/x-msi；sha256 来自 winget manifest OpenJS.NodeJS.LTS 26.15.1" }
+    },
+    {
+      "id": "official-msi-x64-node24",
+      "kind": "official",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-x64.msi",
+      "template": "https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-x64.msi",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 33484800,
+      "priority": 2,
+      "enabled": false,
+      "note": "Node 24（Krypton）维护线当前最新 v24.24.0；本机装的是 24.18.0。想留在 24 线就用这个",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "33484800 字节，application/x-msi" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有稳定官方直链（nodejs.org，滚动索引里给出精确版本），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机 Node.js 24.18.0。任务给的 24.18.0 是本机已装版；截至 2027-01-01 的 Node LTS 主线已是 26 线（26.15.1，Lithium），24 线（Krypton）仍在维护，最新 24.24.0。winget 包 OpenJS.NodeJS.LTS 26.15.1 的 InstallerUrl 与本清单一致。",
+  "ambiguities": ["「Node.js LTS」指哪条线：当前 LTS 是 26.x（Lithium）；本机 24.18.0 属 24.x（Krypton）维护线。清单 observedVersion 取当前 LTS 线，另留 v24.24.0 源。", "winget 另有 OpenJS.NodeJS（26.12.1，非 LTS 包）；LTS 包是 OpenJS.NodeJS.LTS。"]
+}

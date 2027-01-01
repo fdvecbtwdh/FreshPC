@@ -1,0 +1,67 @@
+{
+  "id": "localsend",
+  "name": "LocalSend",
+  "nameZh": "LocalSend",
+  "userInput": "LocalSend",
+  "vendor": "Tien Do Nam (LocalSend)",
+  "officialSite": "https://localsend.org/",
+  "downloadPage": "https://localsend.org/download",
+  "wingetId": "LocalSend.LocalSend",
+  "msstoreId": null,
+  "localVersion": "1.17.0",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "1.19.1",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本：LocalSend-{VERSION}-windows-x86-64.exe（同一 release 还有 -windows-x86-64.zip / -windows-arm-64.zip 便携版）。取最新：GitHub API repos/localsend/localsend/releases/latest（当前 v1.19.1，2026-12-12）。localsend.org 的下载按钮指向 GitHub release。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/localsend/localsend/releases/latest",
+      "assetPattern": "LocalSend-{VERSION}-windows-x86-64.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方安装包在 GitHub Releases（localsend/localsend），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-windows-x86-64.exe",
+      "template": "https://github.com/localsend/localsend/releases/download/v{VERSION}/LocalSend-{VERSION}-windows-x86-64.exe",
+      "versioned": true,
+      "sha256": "3769facc20090100b40b68836d8dee24fb4a7d5321124af6aad2281f483df98a",
+      "sizeBytes": 19942288,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，19942288 字节；sha256 来自 GitHub API digest，与 winget manifest LocalSend.LocalSend 1.19.1 一致" }
+    },
+    {
+      "id": "github-portable-zip",
+      "kind": "github_release",
+      "url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-windows-x86-64.zip",
+      "template": "https://github.com/localsend/localsend/releases/download/v{VERSION}/LocalSend-{VERSION}-windows-x86-64.zip",
+      "versioned": true,
+      "sha256": "d1053adabb90d8bf957506edb6579be72470fd9fded855b12fa5d06b59994250",
+      "sizeBytes": 26125828,
+      "priority": 2,
+      "enabled": false,
+      "note": "便携版 zip",
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "在 v1.19.1 release 资产列表里，size 26125828，未单独下载" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 LocalSend 1.17.0（C:\\Program Files\\LocalSend）。winget manifest 的 InstallerUrl 是同一个 GitHub 资产（inno）。",
+  "ambiguities": []
+}
