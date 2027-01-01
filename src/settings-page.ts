@@ -15,6 +15,7 @@ import {
   strategyLabel,
 } from "./dom";
 import type {
+  ApplySelfUpdateResult,
   AppSummary,
   CandidateSource,
   CatalogList,
@@ -48,6 +49,11 @@ export interface SelfUpdateViewState {
   progress: SelfUpdateProgress | null;
   result: SelfUpdateDownload | null;
   downloadError: string | null;
+  /** 正在调用 `apply_self_update`（应用随后退出/重启） */
+  applying: boolean;
+  /** `apply_self_update` 已受理：更新助手已拉起，应用即将退出并重启 */
+  applied: ApplySelfUpdateResult | null;
+  applyError: string | null;
 }
 
 export interface SettingsHost {
@@ -57,6 +63,7 @@ export interface SettingsHost {
   refreshMirrors(): void;
   checkSelfUpdate(): void;
   downloadSelfUpdate(asset: string | null): void;
+  applySelfUpdate(): void;
   toast(message: string): void;
 }
 
@@ -121,6 +128,7 @@ export class SettingsView {
   private readonly selfBadgeEl: HTMLElement;
   private readonly selfCheckBtn: HTMLButtonElement;
   private readonly selfDownloadBtn: HTMLButtonElement;
+  private readonly selfApplyBtn: HTMLButtonElement;
   private readonly selfAssetSelect: HTMLSelectElement;
   private readonly selfInfoEl: HTMLElement;
   private readonly selfProgressEl: HTMLElement;
@@ -247,6 +255,15 @@ export class SettingsView {
     this.selfDownloadBtn.addEventListener("click", () => {
       this.host.downloadSelfUpdate(this.selfAsset || null);
     });
+    this.selfApplyBtn = el(
+      "button",
+      { class: "btn primary", id: "btn-self-apply", attrs: { type: "button" } },
+      [icon("play"), "安装并重启"],
+    );
+    this.selfApplyBtn.disabled = true;
+    this.selfApplyBtn.addEventListener("click", () => {
+      this.host.applySelfUpdate();
+    });
     this.selfAssetSelect = el("select", { class: "select", id: "self-asset-select", attrs: { "aria-label": "更新资产" } });
     this.selfAssetSelect.hidden = true;
     this.selfAssetSelect.addEventListener("change", () => {
@@ -271,7 +288,7 @@ export class SettingsView {
           el("div", { class: "setting-title", text: "FreshPC 自身更新" }),
           el("div", {
             class: "setting-desc",
-            text: "检查 fdvecbtwdh/FreshPC 的 GitHub Release。下载会走直连 + 前缀镜像回退；替换正在运行的程序本体仍是 TODO，目前只下载到缓存目录。",
+            text: "检查 fdvecbtwdh/FreshPC 的 GitHub Release。下载会走直连 + 前缀镜像回退；下完点「安装并重启」，更新助手会在应用退出后替换程序本体并重新启动（失败自动回滚到旧版本）。",
           }),
         ]),
         el("div", { class: "btn-row" }, [this.selfCheckBtn]),
@@ -283,7 +300,7 @@ export class SettingsView {
       ]),
       this.selfInfoEl,
       this.selfProgressEl,
-      el("div", { class: "btn-row self-download-row" }, [this.selfAssetSelect, this.selfDownloadBtn]),
+      el("div", { class: "btn-row self-download-row" }, [this.selfAssetSelect, this.selfDownloadBtn, this.selfApplyBtn]),
       this.selfResultEl,
     ]);
 
@@ -765,26 +782,54 @@ export class SettingsView {
     this.selfBadgeEl.textContent = badgeText;
     this.selfBadgeEl.className = `badge ${badgeTone}`;
 
+    const applying = state.applying;
+    const applied = state.applied != null;
+    // 「正在重启」期间所有操作禁用（后端已拉起更新助手，应用马上退出）
+    const busy = state.checking || state.downloading || applying || applied;
+
     // 按钮
-    this.selfCheckBtn.disabled = state.checking || state.downloading;
+    this.selfCheckBtn.disabled = busy;
     clear(this.selfCheckBtn);
     this.selfCheckBtn.appendChild(state.checking ? spinner("small") : icon("refresh"));
     this.selfCheckBtn.appendChild(document.createTextNode(state.checking ? "检查中…" : "检查更新"));
 
-    const canDownload = !!info && info.updateAvailable && info.assets.length > 0 && !state.downloading;
+    const canDownload =
+      !!info && info.updateAvailable && info.assets.length > 0 && !state.downloading && !applying && !applied;
     this.selfDownloadBtn.disabled = !canDownload;
     clear(this.selfDownloadBtn);
     this.selfDownloadBtn.appendChild(state.downloading ? spinner("small") : icon("download"));
-    this.selfDownloadBtn.appendChild(document.createTextNode(state.downloading ? "下载中…" : "下载更新"));
+    this.selfDownloadBtn.appendChild(
+      document.createTextNode(state.downloading ? "下载中…" : state.result ? "重新下载" : "下载更新"),
+    );
     this.selfDownloadBtn.title = state.downloading
       ? "正在下载更新"
-      : !info
-        ? "请先检查更新"
-        : !info.updateAvailable
-          ? "已是最新版本"
-          : info.assets.length === 0
-            ? "该 Release 没有可下载的资产（可能只解析到版本号）"
-            : "下载新版本 exe 到缓存目录（替换自身仍是 TODO）";
+      : applied
+        ? "更新助手正在替换程序本体，应用即将重启"
+        : applying
+          ? "正在启动更新助手…"
+          : !info
+            ? "请先检查更新"
+            : !info.updateAvailable
+              ? "已是最新版本"
+              : info.assets.length === 0
+                ? "该 Release 没有可下载的资产（可能只解析到版本号）"
+                : "下载新版本 exe 到缓存目录（下完可点「安装并重启」）";
+
+    // 「安装并重启」：下载完成后可点 → 前端调用 apply_self_update(filePath)
+    const canApply = !!state.result && !state.downloading && !applying && !applied;
+    this.selfApplyBtn.disabled = !canApply;
+    clear(this.selfApplyBtn);
+    this.selfApplyBtn.appendChild(applying ? spinner("small") : applied ? icon("check") : icon("play"));
+    this.selfApplyBtn.appendChild(
+      document.createTextNode(applying ? "正在安装并重启…" : applied ? "正在重启…" : "安装并重启"),
+    );
+    this.selfApplyBtn.title = applied
+      ? "更新助手已启动：应用即将退出，替换程序本体后自动重新打开"
+      : applying
+        ? "正在调用 apply_self_update"
+        : !state.result
+          ? "请先下载更新"
+          : "调用 apply_self_update：应用退出后由更新助手替换程序本体并重启（失败自动回滚）";
 
     // 资产选择
     const assets = info?.assets ?? [];
@@ -814,6 +859,7 @@ export class SettingsView {
       }
     }
     this.selfAssetSelect.hidden = assets.length === 0;
+    this.selfAssetSelect.disabled = busy || applied;
 
     // 详情
     clear(this.selfInfoEl);
@@ -910,6 +956,36 @@ export class SettingsView {
             el("div", { text: `更新已下载：${r.assetName}（${formatBytes(r.sizeBytes)}） · ${r.currentVersion} → ${r.latestVersion} · ${verified}` }),
             el("div", { class: "status-sub", text: `文件：${r.filePath}` }),
             el("div", { class: "status-sub", text: `说明：${r.todo}` }),
+          ]),
+        ]),
+      );
+    }
+    if (state.applying && !state.applied) {
+      this.selfResultEl.appendChild(
+        el("div", { class: "status-line", attrs: { "data-tone": "accent" } }, [
+          el("span", { class: "status-icon" }, [spinner()]),
+          el("div", { class: "status-text", text: "正在启动更新助手并重启…" }),
+        ]),
+      );
+    }
+    if (state.applyError) {
+      this.selfResultEl.appendChild(
+        el("div", { class: "status-line", attrs: { "data-tone": "err" } }, [
+          el("span", { class: "status-icon" }, [icon("error")]),
+          el("div", { class: "status-text", text: `安装更新失败：${state.applyError}` }),
+        ]),
+      );
+    }
+    if (state.applied) {
+      const a = state.applied;
+      this.selfResultEl.appendChild(
+        el("div", { class: "status-line", attrs: { "data-tone": "ok" } }, [
+          el("span", { class: "status-icon" }, [icon("check")]),
+          el("div", { class: "status-text" }, [
+            el("div", { text: "正在重启… 本应用即将退出，更新助手会替换程序本体并自动重新打开 FreshPC。" }),
+            el("div", { class: "status-sub", text: a.message }),
+            el("div", { class: "status-sub", text: `替换：${a.sourceExe} → ${a.targetExe}` }),
+            el("div", { class: "status-sub", text: `日志：${a.logPath}` }),
           ]),
         ]),
       );

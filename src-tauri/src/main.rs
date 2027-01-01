@@ -7,5 +7,10 @@ fn main() {
     if let Some(code) = freshpc_lib::maybe_run_self_update_helper() {
         std::process::exit(code);
     }
+    // Win10 可能没有 WebView2 Runtime（Win11 自带）：创建 Tauri 窗口前先查注册表，
+    // 缺了就弹 Windows 原生消息框（选「是」打开微软官方下载页），然后退出（见 webview2.rs）。
+    if freshpc_lib::prompt_if_missing_webview2() {
+        std::process::exit(1);
+    }
     freshpc_lib::run()
 }

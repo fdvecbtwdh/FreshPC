@@ -29,6 +29,7 @@ import {
   type SelfUpdateViewState,
 } from "./settings-page";
 import type {
+  ApplySelfUpdateResult,
   AppDoc,
   AppSummary,
   CatalogList,
@@ -80,6 +81,9 @@ let selfState: SelfUpdateViewState = {
   progress: null,
   result: null,
   downloadError: null,
+  applying: false,
+  applied: null,
+  applyError: null,
 };
 
 // ---------- DOM 引用 ----------
@@ -561,6 +565,7 @@ const settingsView = new SettingsView({
   refreshMirrors: () => void doRefreshMirrors(),
   checkSelfUpdate: () => void doCheckSelfUpdate(),
   downloadSelfUpdate: (asset) => void doDownloadSelfUpdate(asset),
+  applySelfUpdate: () => void doApplySelfUpdate(),
   toast: (msg) => toast(msg),
 });
 pageSettings.appendChild(settingsView.root);
@@ -871,7 +876,7 @@ async function doRefreshMirrors(): Promise<void> {
 // ---------- 自身更新 ----------
 
 async function doCheckSelfUpdate(): Promise<void> {
-  if (selfState.checking || selfState.downloading) return;
+  if (selfState.checking || selfState.downloading || selfState.applying) return;
   selfState = {
     ...selfState,
     checking: true,
@@ -879,6 +884,8 @@ async function doCheckSelfUpdate(): Promise<void> {
     downloadError: null,
     progress: null,
     result: null,
+    applied: null,
+    applyError: null,
   };
   settingsView.setSelfUpdate(selfState);
   try {
@@ -897,24 +904,45 @@ async function doCheckSelfUpdate(): Promise<void> {
 }
 
 async function doDownloadSelfUpdate(asset: string | null): Promise<void> {
-  if (selfState.downloading) return;
+  if (selfState.downloading || selfState.applying) return;
   selfState = {
     ...selfState,
     downloading: true,
     progress: null,
     downloadError: null,
     result: null,
+    applied: null,
+    applyError: null,
   };
   settingsView.setSelfUpdate(selfState);
   try {
     const res = await invoke<SelfUpdateDownload>("download_self_update", { asset });
     selfState = { ...selfState, downloading: false, result: res };
     settingsView.setSelfUpdate(selfState);
-    toast("更新已下载到缓存目录（替换自身仍为 TODO）");
+    toast("更新已下载完成，可以点「安装并重启」应用更新");
   } catch (e) {
     selfState = { ...selfState, downloading: false, downloadError: errText(e) };
     settingsView.setSelfUpdate(selfState);
     toast(`下载更新失败：${errText(e)}`, "err");
+  }
+}
+
+/** 安装并重启：调用后端 apply_self_update（传刚下载的 filePath）；返回后应用约 0.6s 退出，由更新助手替换并重启。 */
+async function doApplySelfUpdate(): Promise<void> {
+  if (selfState.applying || selfState.downloading || selfState.applied) return;
+  const dl = selfState.result;
+  if (!dl) return;
+  selfState = { ...selfState, applying: true, applyError: null, applied: null };
+  settingsView.setSelfUpdate(selfState);
+  try {
+    const applied = await invoke<ApplySelfUpdateResult>("apply_self_update", { filePath: dl.filePath });
+    selfState = { ...selfState, applying: false, applied };
+    settingsView.setSelfUpdate(selfState);
+    toast("正在重启… 应用即将退出并重新打开");
+  } catch (e) {
+    selfState = { ...selfState, applying: false, applyError: errText(e) };
+    settingsView.setSelfUpdate(selfState);
+    toast(`安装更新失败：${errText(e)}`, "err");
   }
 }
 

@@ -11,6 +11,7 @@ mod resolver;
 mod selfupdate;
 mod settings;
 mod speedtest;
+mod webview2;
 
 use tauri::Emitter;
 
@@ -132,6 +133,13 @@ fn apply_self_update(
 /// 更新助手入口：main() 在启动 Tauri 前调用；带 `--freshpc-apply-update` 参数时返回退出码。
 pub fn maybe_run_self_update_helper() -> Option<i32> {
     selfupdate::maybe_run_update_helper()
+}
+
+/// main() 在创建 Tauri 窗口前调用：本机缺 WebView2 Runtime 时弹原生提示框
+/// （可选打开微软官方下载页），返回 true 表示已提示、应直接退出（不启动 Tauri）。
+/// 环境变量 `FRESHPC_SIMULATE_NO_WEBVIEW2=1` 可模拟「缺失」在本机验证提示流程（见 webview2.rs）。
+pub fn prompt_if_missing_webview2() -> bool {
+    webview2::prompt_if_missing()
 }
 
 // ---------- 入口 ----------
