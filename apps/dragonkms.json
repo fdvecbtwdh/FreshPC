@@ -18,7 +18,7 @@
     "observedVersion": "26.11.16",
     "observedAt": "2027-01-01",
     "rollingUrl": false,
-    "howToResolve": "没有官网直链。发布页 https://www.yishimei.cn/network/319.html 只给三个网盘链接（蓝奏云 / 夸克 / 百度），页面标注当前最新版本 DragonKMS v26.11.16；每次都要人工打开页面看版本号，再从网盘人工下载（需要提取码，可能需要客户端登录）。",
+    "howToResolve": "没有官网直链。发布页 https://www.yishimei.cn/network/319.html 只给三个网盘链接（蓝奏云 / 夸克 / 百度），页面标注当前最新版本 DragonKMS v26.11.16；每次都要人工打开页面看版本号，再从网盘人工下载（需要提取码，可能需要客户端登录）。当前版本 26.11.16 已有自建备份（sources 里 kind=own_backup 的 GitHub Release 预发布），但上游出新版后仍需人工重新下载、算 sha256、另建 tag 备份。",
     "resolver": {
       "kind": "manual",
       "url": "https://www.yishimei.cn/network/319.html"
@@ -27,9 +27,22 @@
   "mirror": {
     "strategy": "own_backup_required",
     "ghProxyApplicable": false,
-    "note": "特殊项：无官方直链、只有网盘，任何镜像站都代理不了 → 必须由我们把安装包人工下载后备份到自己的 GitHub Release / GitLab Generic Package Registry，并在清单里固定 sha256。"
+    "note": "特殊项：无官方直链、只有网盘，任何镜像站都代理不了 → 必须由我们把安装包人工下载后备份到自己的 GitHub Release / GitLab Generic Package Registry，并在清单里固定 sha256。26.11.16 的 GitHub Release 备份已完成（prerelease tag backup-dragonkms-26.11.16，见 sources[0] 与 backup.note）；GitLab 备份尚未上传。"
   },
   "sources": [
+    {
+      "id": "own-github-release-backup",
+      "kind": "own_backup",
+      "url": "https://github.com/fdvecbtwdh/FreshPC/releases/download/backup-dragonkms-26.11.16/DragonKMS_26.11.16.rar",
+      "template": null,
+      "versioned": true,
+      "sha256": "5ce9a4693301f8479494e3718562c59fabfef2d8f6994ea8c94cc321bac08014",
+      "sizeBytes": 7691790,
+      "priority": 0,
+      "enabled": true,
+      "note": "自建备份：我们的 GitHub Release 预发布 tag backup-dragonkms-26.11.16（https://github.com/fdvecbtwdh/FreshPC/releases/tag/backup-dragonkms-26.11.16，prerelease，不是 latest），资产 DragonKMS_26.11.16.rar 与 DragonKMS_26.11.16.rar.sha256。2027-01-01 从蓝奏云 https://wwbap.lanzout.com/b02f8rjkpi（提取码 8888，分享文件 id ip8PI4h7qmcj）下载原包后原样上传；包内是 DragonKMS v26.11.16.exe（26,784,768 字节，无数字签名）+ RunMe.cmd + Files/Remove_Defender/*.reg 等，RunMe.cmd 会关/删 Defender 与安全中心，绝不要自动执行。",
+      "verified": { "at": "2027-01-01", "method": "download(蓝奏云)+sha256+tar -tf", "status": 200, "note": "下载 7,691,790 字节，sha256 5ce9a469…08014 与 Release 资产 digest 一致；tar -tf / 解压确认含 DragonKMS v26.11.16.exe（FileDescription=DragonKMS，FileVersion=26.11.16.0，CompanyName=www.yishimei.cn，Authenticode NotSigned）" }
+    },
     {
       "id": "netdisk-lanzou",
       "kind": "manual_netdisk",
@@ -40,8 +53,8 @@
       "sizeBytes": null,
       "priority": 1,
       "enabled": true,
-      "note": "蓝奏云，提取码 8888",
-      "verified": { "at": "2027-01-01", "method": "page_parse", "status": null, "note": "链接出自发布页正文，未下载（需提取码）" }
+      "note": "蓝奏云，提取码 8888；2027-01-01 实测可下载（需过 acw_sc__v2 反爬挑战 + 两次接口调用，见 docs/apps.md §3-8），包内只有 DragonKMS_26.11.16.rar（7.3 M，上传 2026-11-24）和一个说明 txt",
+      "verified": { "at": "2027-01-01", "method": "folder_api+download", "status": 200, "note": "ajaxfolder.php（pwd=8888）列出 DragonKMS_26.11.16.rar，下载后 sha256 5ce9a469…08014" }
     },
     {
       "id": "netdisk-quark",
@@ -53,7 +66,7 @@
       "sizeBytes": null,
       "priority": 2,
       "enabled": true,
-      "note": "夸克网盘，提取码 bexx",
+      "note": "夸克网盘，提取码 bexx（未实测）",
       "verified": { "at": "2027-01-01", "method": "page_parse", "status": null }
     },
     {
@@ -66,15 +79,16 @@
       "sizeBytes": null,
       "priority": 3,
       "enabled": true,
-      "note": "百度网盘，提取码 8888",
+      "note": "百度网盘，提取码 8888（未实测）",
       "verified": { "at": "2027-01-01", "method": "page_parse", "status": null }
     }
   ],
   "backup": {
     "required": true,
     "why": "唯一一个「没有任何官方直链」的软件：必须人工下载后放进我们的 GitHub Release / GitLab 备份，并记录 sha256；升级也要人工重算。",
-    "targets": ["own_github_backup", "own_gitlab"]
+    "targets": ["own_github_backup", "own_gitlab"],
+    "note": "own_github_backup 已完成：GitHub Release 预发布 tag backup-dragonkms-26.11.16（assets DragonKMS_26.11.16.rar 7,691,790 字节 / DragonKMS_26.11.16.rar.sha256），用 --prerelease 创建，不占用 /releases/latest（上传前后 releases/latest 都是主程序 v0.1.0.3）。own_gitlab 尚未上传（待办）。"
   },
-  "notes": "KMS 激活工具（激活 Windows 7~11 / Server 与 Office）。发布页自称无毒，但 Windows Defender 常误报（页面给了说明链接 https://www.yishimei.cn/computer/1440.html）；下载后要用最新版 WinRAR 解压。没有版本号规范（日期式 26.11.16），也没有官网/数字签名。合规提示：KMS 激活可能违反微软许可条款，FreshPC 收录时应在 UI 标注风险并默认不勾选。",
-  "ambiguities": ["唯一的「官方」来源是站长个人博客（亦是美网络），不是软件厂商官网。", "安装包是压缩包，里面是 exe，静默参数未知。"]
+  "notes": "KMS 激活工具（激活 Windows 7~11 / Server 与 Office）。发布页自称无毒，但 Windows Defender 常误报（页面给了说明链接 https://www.yishimei.cn/computer/1440.html）；下载后要用最新版 WinRAR 解压。没有版本号规范（日期式 26.11.16），也没有官网/数字签名。合规提示：KMS 激活可能违反微软许可条款，FreshPC 收录时应在 UI 标注风险并默认不勾选。自建备份（2027-01-01）：来源是发布页给的蓝奏云 https://wwbap.lanzout.com/b02f8rjkpi（提取码 8888）里的 DragonKMS_26.11.16.rar；用脚本过掉蓝奏云的 acw_sc__v2 JS 挑战后调用 ajaxfolder.php / ajaxfiles.php 拿到下载链接，下载到 F:\\tmp\\dragonkms（不放 C 盘）；原包 7,691,790 字节，sha256 5ce9a4693301f8479494e3718562c59fabfef2d8f6994ea8c94cc321bac08014，已上传为我们仓库的 GitHub Release 预发布 tag backup-dragonkms-26.11.16（不是 latest，主程序自更新不受影响）。包内：DragonKMS v26.11.16.exe（26,784,768 字节，ProductName/FileDescription=DragonKMS，FileVersion=26.11.16.0，CompanyName=www.yishimei.cn，Authenticode 未签名）、RunMe.cmd、Files/PowerRun.exe、Files/files_removal.bat、Files/RemoveSecHealthApp.ps1、Files/Remove_Defender/*.reg、Files/Remove_SecurityComp/*.reg、两个说明 txt。重要安全提示：RunMe.cmd 会提权导入一堆禁用 Defender 的 .reg、删除 smartscreen.exe 并移除 Windows 安全中心组件（目的是绕过杀软对 KMS 工具的查杀）——FreshPC 只能把主 exe 当安装目标，绝不能自动运行 RunMe.cmd 或这些 .reg/.ps1；Defender 对主 exe 可能误报。",
+  "ambiguities": ["唯一的「官方」来源是站长个人博客（亦是美网络），不是软件厂商官网。", "安装包是压缩包，里面是 exe，静默参数未知。", "压缩包自带 RunMe.cmd + Remove_Defender 脚本（会禁用/删除 Defender 与安全中心），是否属于「安装必需步骤」未知；FreshPC 只能提取主 exe，不能自动执行这些脚本。"]
 }

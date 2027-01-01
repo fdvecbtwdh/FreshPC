@@ -18,7 +18,7 @@
 | 5 | clash | **Clash Party**（mihomo-party-org） | https://clashparty.org/ | 资产名带版本 → 读 release 的 `latest.yml` 或 GitHub API 拿 `clash-party-windows-<ver>-x64-setup.exe`（当前 `2.0.6`） | `Mihomo-Party.Clash-Party` | nullsoft · `/S`（推断） | **上游可镜像（gh-proxy）** · 不备份 | 「clash」按本机已装的 Clash Party 收录（见歧义） |
 | 6 | 向日葵远程控制 | **向日葵远程控制 / Sunlogin（AweSun）**（上海贝锐 Oray） | https://sunlogin.oray.com/ | 官方 API：`https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1` → `downloadurl`（当前 `16.8.0.34767`，`https://dl.oray.com/sl/windows/AweSun_16.8.0.34767_x64.exe`） | 无 | exe · 静默参数未知 | 官方直链 · 建议备份 | 下载页按钮由该 API 驱动；接口同时给 md5 |
 | 7 | pdfgear | **PDFgear** | https://www.pdfgear.com/ | 无滚动名；抓 https://www.pdfgear.com/download/ 的 `pdfgear_setup_v<ver>.exe`（当前 `3.0.2`，`downloadfiles.pdfgear.com/releases/windows/`） | `PDFgear.PDFgear` | inno · `/VERYSILENT …`（推断） | 官方直链 · 建议备份 | 本机 2.1.20 落后；包 ~140MB |
-| 8 | https://www.yishimei.cn/network/319.html | **DragonKMS 神龙版**（亦是美网络） | 发布页（无厂商官网）：https://www.yishimei.cn/network/319.html | **无官方直链**：蓝奏云 / 夸克 / 百度网盘；页面标当前 `v26.11.16` | 无 | zip（内含 exe）· 静默参数未知 | **需自建备份（必须）** | 特殊项：只能人工下载后放我们仓库，并记 sha256 |
+| 8 | https://www.yishimei.cn/network/319.html | **DragonKMS 神龙版**（亦是美网络） | 发布页（无厂商官网）：https://www.yishimei.cn/network/319.html | **无官方直链**：蓝奏云 / 夸克 / 百度网盘；页面标当前 `v26.11.16` | 无 | zip（内含 exe）· 静默参数未知 | **需自建备份（必须）· 26.11.16 已备份** | 特殊项：只能人工下载后放我们仓库，并记 sha256；备份在 GitHub Release 预发布 `backup-dragonkms-26.11.16`（rar，7,691,790 字节，sha256 `5ce9a469…08014`）；包内 `RunMe.cmd` 会删 Defender，别自动跑 |
 | 9 | mdm下载器 | **Mister Download Manager (MDM)**（anefzaoui） | https://misterdownloadmanager.com/zh-hans/ | 资产名带版本 → GitHub API `releases/latest` 拿 `MisterDownloadManager-<ver>-setup.exe`（当前 `0.6.1`） | `AhmedNefzaoui.MisterDownloadManager` | inno · `/VERYSILENT …`（推断） | **上游可镜像（gh-proxy）** · 不备份 | 依赖 VC++ 2015+ x64；release 里还有 `SHA256SUMS.txt` + `.sig` |
 | 10 | dsh | **DeepSeek Harness (DSH)**（DeepSeek） | https://www.deepseek.com/harness/ | **滚动直链**：`https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe`（313,306,880 字节） | `DeepSeek.DeepSeekHarnessDesktop`（另有 `DeepSeek.DeepSeekHarness`，moniker `dsh`） | nullsoft · `/S`（推断） | 官方直链 · 建议备份 | GitHub 仓库只有源码无安装包资产；winget 版本滞后 |
 | 11 | NVIDIA app | **NVIDIA App** | https://www.nvidia.com/en-us/software/nvidia-app/（中国站 `nvidia.cn/software/nvidia-app/`） | 无滚动名；抓官方页里的 `us.download.nvidia.com/nvapp/client/<ver>/x64/NVIDIA_app_v<ver>_x64.exe`（当前 `11.0.9.603`） | 无（仅 msstore `XP8CLZL93F5Z4P`） | exe · `-s`（社区 chocolatey 写的是 `-s`，未官方确认） | 官方直链 · 建议备份 | 本机对 nvidia 下载域 403，未实测到字节与 sha256 |
@@ -38,7 +38,7 @@
 |---|---|---|---|
 | `upstream_mirror` | 上游本身在 GitHub Releases / 有可被镜像站直接代理的地址（gh-proxy 前缀镜像能覆盖） | **不备份**，镜像站直接指向上游 | opencode、clash-party、mdm |
 | `official_direct` | 上游只有厂商 CDN 直链，不是 GitHub，gh-proxy 这类前缀镜像代理不到 | 不强制；配置里留 `backup.targets`，出问题再补 | radmin-vpn、huorong、steam、sunlogin、pdfgear、dsh、nvidia-app、epic-games、audiorelay、potplayer |
-| `own_backup_required` | 连可用的官方直链都没有（只有网盘） | **必须**由我们人工下载、上传 GitHub Release / GitLab 并固定 sha256 | dragonkms |
+| `own_backup_required` | 连可用的官方直链都没有（只有网盘） | **必须**由我们人工下载、上传 GitHub Release / GitLab 并固定 sha256 | dragonkms（已备份 26.11.16 到 GitHub Release 预发布 `backup-dragonkms-26.11.16`；GitLab 待补） |
 
 要点：`official_direct` 是「现在能直接下、但哪天被墙/失效没有镜像可切」的那类，所以配置里保留自行备份的开关；真正必须备份的只有拿不到直链的 DragonKMS。
 
@@ -102,6 +102,21 @@
 - 处理方式：**必须由我们人工下载 → 传到我们自己的 GitHub Release / GitLab → 清单里固定 sha256**，升级也只能人工做。包是压缩包（页面要求用新版 WinRAR 解压），内含 exe，静默参数未知。
 - 风险提示：KMS 激活工具，Defender 常误报（页面自述，给了说明链接 yishimei.cn/computer/1440.html）；KMS 激活可能违反微软许可条款，UI 里应标注风险并默认不勾选。
 
+**自建备份（2027-01-01 已完成，v26.11.16）**
+- 下载路径（蓝奏云，实测走通，全程不需要登录）：
+  1. `GET https://wwbap.lanzout.com/b02f8rjkpi` → 302 到 `https://www.lanzoum.com/b02f8rjkpi`，返回阿里 ESA 的 `acw_sc__v2` JS 挑战（`<script>var arg1='…'` + 混淆脚本）。方法：用 node 原样 `eval` 这段脚本，桩一个 `document` 抓它写进 `document.cookie` 的 `acw_sc__v2=…`，再把该 cookie 追加进 curl 的 cookie jar 重放（同时要带响应种下的 `acw_tc` / `cdn_sec_tc` / `codelen`；只手动加 `-H "Cookie: …"` 会丢 jar 里的其他 cookie，过不了）。
+  2. 分享页 HTML 里有 `fid=14255438`、`uid=759394`、`t`、`k`，`POST https://apifile2.woozooo.com/ajaxfolder.php?file=14255438`（表单 `lx=2&fid=…&uid=…&puid=…&pg=1&rep=0&t=…&k=…&up=1&ls=1&pwd=8888`）→ JSON 列出 `DragonKMS_26.11.16.rar`（文件页 id `ip8PI4h7qmcj`，7.3 M，2026-11-24）和 `无法下载？？请看这里.txt`。
+  3. `GET https://www.lanzoum.com/ip8PI4h7qmcj` → iframe `/fn?...` → 页面里 `wp_sign`/`ajaxdata`(`e21h`)；`POST https://www.lanzoum.com/ajaxfiles.php?file=332973049`（`action=downprocess&websignkey=e21h&signs=e21h&sign=<wp_sign>&websign=&kd=1&ves=1`）→ JSON 的 `dom` + `url`，拼 `https://developer4.lanrar.com/file/<url>`。
+  4. 该下载域同样有 `acw_sc__v2` 挑战，再解一次 → 302 到 `https://zip3.webgetstore.com/…/DragonKMS_26.11.16.rar?fn=DragonKMS_26.11.16.rar` → 200。
+- 实测结果：`7,691,790` 字节，sha256 `5ce9a4693301f8479494e3718562c59fabfef2d8f6994ea8c94cc321bac08014`（下载到 `F:\tmp\dragonkms`，没占 C 盘）。
+- 内容校验（`tar -tf` / 解压）：`DragonKMS v26.11.16.exe`（26,784,768 字节；FileDescription/ProductName=DragonKMS，FileVersion=26.11.16.0，CompanyName=www.yishimei.cn，OriginalFilename=DragonKMS_Activator.dll，**Authenticode 未签名**）、`RunMe.cmd`、`Files/PowerRun.exe`、`Files/files_removal.bat`、`Files/RemoveSecHealthApp.ps1`、`Files/Remove_Defender/*.reg`（13 个禁用/移除 Defender 的注册表）、`Files/Remove_SecurityComp/Remove_SecurityComp.reg`、`用前必看.txt`（关杀软步骤说明）、`常用工具\下载地址.txt`。
+- **安全提示**：`RunMe.cmd` 会自提权、用 `PowerRun.exe` 批量导入上述 `.reg`、删除 `smartscreen.exe` 并移除 Windows 安全中心 Appx，目的就是绕过杀软查杀；FreshPC 只能把主 exe 当安装目标，**绝不能自动执行 `RunMe.cmd` / `.reg` / `.ps1`**。
+- 上传（GitHub Release 预发布）：`gh release create backup-dragonkms-26.11.16 DragonKMS_26.11.16.rar DragonKMS_26.11.16.rar.sha256 --repo fdvecbtwdh/FreshPC --target main --prerelease --title "DragonKMS 26.11.16 backup (prerelease)" --notes-file …`。
+  - 资产地址：`https://github.com/fdvecbtwdh/FreshPC/releases/download/backup-dragonkms-26.11.16/DragonKMS_26.11.16.rar`（Release 资产 `digest` = `sha256:5ce9a469…08014`，`size` 7691790）。
+  - 为什么 `--prerelease`：主程序自更新读 `repos/fdvecbtwdh/FreshPC/releases/latest`，预发布不进 `latest`。上传前后 `gh api …/releases/latest --jq .tag_name` 都是 `v0.1.0.3`；`gh release list` 里 `backup-dragonkms-26.11.16` 为 `isPrerelease=true, isLatest=false`。
+- 升级时的人工步骤：打开发布页看版本号 → 按上面步骤重新下载 → 算 sha256/size → 用新 tag（`backup-dragonkms-<版本>`，同样 `--prerelease`）上传 → 更新 `apps/dragonkms.json` 的 `own-github-release-backup` 源（url / sha256 / sizeBytes / note）与 `backup.note`，确认 `releases/latest` 仍是主程序版本。
+- 没做/没验证的：夸克与百度链接仍未实测下载；GitLab Generic Package Registry 备份还没上传（`backup.targets` 里的 `own_gitlab`）；静默安装参数仍未知。
+
 ### 9. Mister Download Manager（MDM）
 - 主页 https://misterdownloadmanager.com/zh-hans/ ，仓库 https://github.com/anefzaoui/misterdownloadmanager （28.7k stars，持续更新）。
 - 最新直链怎么来：**资产名带版本**，用 GitHub API `releases/latest` 拿 `MisterDownloadManager-<ver>-setup.exe`（当前 0.6.1）。实测 `releases/latest/download/MisterDownloadManager-0.6.1-setup.exe` HEAD **200**，34,004,676 字节（winget SHA256 `f459d0…3e37`）。
@@ -151,7 +166,7 @@
 | 火绒静默参数 | 官方未公开，需实测；winget 无包。 |
 | 火绒安装包 | 官方只给 `sysdiag-all-x86-…`（名字写 x86），无 x64 单独包。 |
 | 火绒 winget | 无 winget 包，只有 msstore id `XPDNH1FMW7NB40`。 |
-| DragonKMS | 无官网、无直链、无 winget，只有网盘；必须人工备份。 |
+| DragonKMS | 无官网、无直链、无 winget，只有网盘；必须人工备份。26.11.16 已从蓝奏云下载并备份到 GitHub Release 预发布 `backup-dragonkms-26.11.16`（7,691,790 字节，sha256 `5ce9a469…08014`）；夸克/百度未实测，GitLab 未上传；压缩包自带 `RunMe.cmd`（删/禁 Defender），不能自动执行。 |
 | DSH winget 包 | 两个包（`DeepSeek.DeepSeekHarnessDesktop` / `DeepSeek.DeepSeekHarness`）并存且版本号滞后，官方滚动链接才是准的。 |
 | Radmin VPN 站点 | `*.radmin-vpn.com` 本机连不通（未实测 200）；用 `www.radmin.com/download/` 与 `download.radmin.com` 代替验证。 |
 | Steam 官网页 | `store.steampowered.com` 本机超时未实测；四个 CDN 实测 200。 |
@@ -169,7 +184,7 @@
 | `github_latest_asset` | 无固定名；用 GitHub API `releases/latest`（或 release 里的 `latest.yml`）拼资产名 | clash-party、mdm |
 | `vendor_api` / `scrape_page` | 调厂商 JSON 接口或抓官网页面 HTML 提取当前版本 | sunlogin（client-api.oray.com）、radmin-vpn、pdfgear、audiorelay、nvidia-app、huorong（同时也是 redirect） |
 | `winget_manifest` | 读 winget-pkgs 最新版本目录里的 `InstallerUrl`（版本 + SHA256 都在） | epic-games |
-| `manual` | 人工下载 + 我们自己的备份 | dragonkms |
+| `manual` | 人工下载 + 我们自己的备份（dragonkms 已把 26.11.16 备份到 GitHub Release 预发布，见 §3-8） | dragonkms |
 
 ---
 
@@ -198,7 +213,7 @@ apps/
 | `installer` | `{type, silentArgs, silentArgsVerified}` —— 安装器类型与静默参数 |
 | `latest` | `{observedVersion, observedAt, rollingUrl, howToResolve, resolver{kind,url,match/assetPattern/jsonField}}` |
 | `mirror` | `{strategy: upstream_mirror\|official_direct\|own_backup_required, ghProxyApplicable, note}` |
-| `sources[]` | `{id, kind, url, template, versioned, sha256, sizeBytes, priority, enabled, verified{at,method,status,note}}`，`kind` ∈ `official` / `official_api` / `github_release` / `manual_netdisk`；镜像地址**不列举**，运行时由 `mirrors.json` 的前缀 + `url` 拼出来 |
+| `sources[]` | `{id, kind, url, template, versioned, sha256, sizeBytes, priority, enabled, verified{at,method,status,note}}`，`kind` ∈ `official` / `official_api` / `github_release` / `manual_netdisk` / `own_backup`（后者是我们自己 GitHub Release 上的备份资产，dragonkms 在用）；镜像地址**不列举**，运行时由 `mirrors.json` 的前缀 + `url` 拼出来 |
 | `backup` | `{required, why, targets[]}` —— 是否必须自建备份 |
 | `notes` / `ambiguities[]` | 备注与歧义记录 |
 
