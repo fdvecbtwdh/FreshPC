@@ -62,6 +62,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "OBS Studio 是一款免费开源的录屏和直播软件，可以录制整个屏幕或摄像头画面，也能同时把画面推送到多个直播平台。适合做网课录制、游戏直播或需要录教程视频的用户。",
+  "recommendation": "optional",
+  "recommendReason": "有录屏或直播需求才用得上，平时不录制视频可以不装。",
+  "detect": {
+    "displayNamePatterns": ["OBS Studio"],
+    "publisher": "OBS Project",
+    "exePaths": ["%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"]
+  },
   "notes": "本机 OBS Studio 32.2.2。winget manifest 的 InstallerUrl 是同一个 GitHub 资产（nullsoft，静默 /S）。",
   "ambiguities": []
 }

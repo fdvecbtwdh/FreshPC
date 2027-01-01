@@ -62,6 +62,14 @@
     "why": "有官方直链 + 官方版本接口；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "向日葵远程控制可以让你用手机或另一台电脑远程操作这台电脑，支持远程桌面、传文件和远程开机。适合需要远程办公、远程帮家人修电脑或远程管理电脑的用户。",
+  "recommendation": "optional",
+  "recommendReason": "远程控制按需使用，暂时不需要远程操控可以先不装",
+  "detect": {
+    "displayNamePatterns": ["向日葵远程控制", "向日葵", "Sunlogin", "AweSun"],
+    "publisher": "贝锐",
+    "exePaths": ["%ProgramFiles%\\Oray\\AweSun\\AweSun.exe"]
+  },
   "notes": "winget 没有向日葵/Sunlogin/Oray 的包（winget search Sunlogin / Oray / AweSun 均无）。本机安装目录 C:\\Program Files\\Oray\\AweSun，安装包文件名就是 AweSun_<ver>_x64.exe（国际版 AweSun 与国内版向日葵共用同一安装包）。下载页 JS 里另外引用了 client-webapi.oray.com/softwares/<id>，但本机实测 404，能用的接口是 client-api.oray.com。官方 API 还返回 md5（可用作简单校验）。",
   "ambiguities": ["向日葵国内版页面主推「向日葵16」，接口 key 仍叫 SUNLOGIN_X_WINDOWS。", "接口返回的版本（16.8.0.34767）比本机已装（16.5.0.30905）新，说明本机是稍旧的版本。"]
 }

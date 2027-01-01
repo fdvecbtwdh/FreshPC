@@ -49,6 +49,14 @@
     "why": "官方可直连且有滚动直链；但非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "火绒安全软件是一款国产安全防护工具，提供病毒查杀、弹窗拦截和系统防护，界面干净、占用低。适合想要清爽无广告电脑防护的用户。",
+  "recommendation": "optional",
+  "recommendReason": "Windows 自带防护够用时可不装，想要更清爽的拦截弹窗体验再装。",
+  "detect": {
+    "displayNamePatterns": ["火绒", "Huorong"],
+    "publisher": "火绒",
+    "exePaths": ["%ProgramFiles(x86)%\\Huorong\\Sysdiag\\Bin\\HipsTray.exe", "%ProgramFiles%\\Huorong\\Sysdiag\\Bin\\HipsTray.exe"]
+  },
   "notes": "winget 没有 Huorong.Huorong 之类的包（只有 msstore XPDNH1FMW7NB40）。downloadHr60.php?pro=hr60 与 download.php?pro=hr60 都 302 到同一个 sysdiag-all-x86 安装包（文件名写 x86，官方只给这一个「全量」包）。另外 pro=appstore2 是火绒应用商店（HrAppStore2）。下载页给出的另一个链接 pro=hr60 之外没有单独的 x64 包。",
   "ambiguities": []
 }

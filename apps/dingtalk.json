@@ -89,6 +89,14 @@
     "why": "官方 Windows 主下载只给在线下载器（stub，5.4MB），完整安装包没有稳定直链（页面只静态给一个 8.2.0 无障碍版）；要离线安装/兜底必须人工拿到完整包并自建备份。",
     "targets": ["own_github_backup", "own_gitlab"]
   },
+  "summary": "钉钉是阿里巴巴推出的办公沟通软件，支持聊天、视频会议、在线文档和考勤审批等功能。适合上班族和企业团队日常办公使用。",
+  "recommendation": "recommended",
+  "recommendReason": "聊天办公必备。",
+  "detect": {
+    "displayNamePatterns": ["钉钉", "DingTalk"],
+    "publisher": "Alibaba",
+    "exePaths": ["%ProgramFiles(x86)%\\DingDing\\DingtalkLauncher.exe", "%ProgramFiles(x86)%\\DingDing\\DingTalk.exe", "%LOCALAPPDATA%\\DingDing\\DingtalkLauncher.exe"]
+  },
   "notes": "本机钉钉 8.3.40-Release.260630007（C:\\Program Files (x86)\\DingDing，Publisher Alibaba (China) Network Technology Co.,Ltd.）。官网下载页还列 Windows ARM64 版、macOS 版入口；页面另给了 Microsoft Store 链接 XPDDXZKH816B14。",
   "ambiguities": ["winget 的 Alibaba.DingTalk.Mainland 清单停在 7.1.0-Release.10199111（2023-10-30），远落后于本机 8.3.40；Alibaba.DingTalk.Overseas 追到 8.3.10-Release.260413002，但 InstallerUrl 指向 Release/overseas/DingTalk_v8.2.13.260209001.exe（海外构建）。winget-pkgs issue #362604 记录过这两个包互相串改的问题。", "官方只发在线下载器，客户端实际版本号（8.3.40）只能从已装客户端读到；官网静态完整包是无障碍版 8.2.0。", "Windows 主按钮的跳转地址 /win/d/ 是页面 JS 生成的，必须带浏览器/JS 才能拿到（本机用 Orca 浏览器点出来，curl 直接请求 /win/d/ 也能 302）。"]
 }

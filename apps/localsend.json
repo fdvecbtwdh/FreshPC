@@ -62,6 +62,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "LocalSend 是一款在同一个 Wi-Fi 网络下跨设备传文件的小工具。电脑和手机之间互传照片、文档、视频等，不需要数据线，也不经过互联网服务器，传得快还保护隐私。适合经常在电脑和手机之间倒腾文件的用户。",
+  "recommendation": "optional",
+  "recommendReason": "需要电脑和手机互传文件时很方便，平时用不到可以不装。",
+  "detect": {
+    "displayNamePatterns": ["LocalSend"],
+    "publisher": "Tien Do Nam",
+    "exePaths": ["%ProgramFiles%\\LocalSend\\LocalSend.exe"]
+  },
   "notes": "本机 LocalSend 1.17.0（C:\\Program Files\\LocalSend）。winget manifest 的 InstallerUrl 是同一个 GitHub 资产（inno）。",
   "ambiguities": []
 }

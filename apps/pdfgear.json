@@ -49,6 +49,14 @@
     "why": "有官方直链；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "PDFgear 是一款免费的 PDF 阅读和编辑工具，可以查看、批注、合并、拆分、转换 PDF，还支持在 PDF 上直接填写和签署。适合平时需要处理 PDF 文档的办公和学习用户。",
+  "recommendation": "optional",
+  "recommendReason": "需要编辑或转换 PDF 时才用得上，只是看看文档用浏览器也行。",
+  "detect": {
+    "displayNamePatterns": ["PDFgear"],
+    "publisher": "PDFgear",
+    "exePaths": ["%ProgramFiles%\\PDFgear\\PDFgear.exe", "%LOCALAPPDATA%\\Programs\\PDFgear\\PDFgear.exe"]
+  },
   "notes": "官方站点同时给 macOS/iOS 链接，本清单只收 Windows。本机版本 2.1.20 落后于官方 3.0.2（winget 也是 3.0.2）。",
   "ambiguities": []
 }

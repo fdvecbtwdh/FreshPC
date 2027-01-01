@@ -89,6 +89,14 @@
     "targets": ["own_github_backup", "own_gitlab"],
     "note": "own_github_backup 已完成：GitHub Release 预发布 tag backup-dragonkms-26.11.16（assets DragonKMS_26.11.16.rar 7,691,790 字节 / DragonKMS_26.11.16.rar.sha256），用 --prerelease 创建，不占用 /releases/latest（上传前后 releases/latest 都是主程序 v0.1.0.3）。own_gitlab 尚未上传（待办）。"
   },
+  "summary": "DragonKMS 是一款系统与 Office 的激活工具，用于激活 Windows 和 Office。它不是官方软件，来源是个人网站发布的压缩包。",
+  "recommendation": "caution",
+  "recommendReason": "这是激活工具，杀软可能报毒，且来源不是官方，包内还带关闭杀软的脚本，请谨慎。",
+  "detect": {
+    "displayNamePatterns": ["DragonKMS"],
+    "publisher": null,
+    "exePaths": []
+  },
   "notes": "KMS 激活工具（激活 Windows 7~11 / Server 与 Office）。发布页自称无毒，但 Windows Defender 常误报（页面给了说明链接 https://www.yishimei.cn/computer/1440.html）；下载后要用最新版 WinRAR 解压。没有版本号规范（日期式 26.11.16），也没有官网/数字签名。合规提示：KMS 激活可能违反微软许可条款，FreshPC 收录时应在 UI 标注风险并默认不勾选。自建备份（2027-01-01）：来源是发布页给的蓝奏云 https://wwbap.lanzout.com/b02f8rjkpi（提取码 8888）里的 DragonKMS_26.11.16.rar；用脚本过掉蓝奏云的 acw_sc__v2 JS 挑战后调用 ajaxfolder.php / ajaxfiles.php 拿到下载链接，下载到 F:\\tmp\\dragonkms（不放 C 盘）；原包 7,691,790 字节，sha256 5ce9a4693301f8479494e3718562c59fabfef2d8f6994ea8c94cc321bac08014，已上传为我们仓库的 GitHub Release 预发布 tag backup-dragonkms-26.11.16（不是 latest，主程序自更新不受影响）。包内：DragonKMS v26.11.16.exe（26,784,768 字节，ProductName/FileDescription=DragonKMS，FileVersion=26.11.16.0，CompanyName=www.yishimei.cn，Authenticode 未签名）、RunMe.cmd、Files/PowerRun.exe、Files/files_removal.bat、Files/RemoveSecHealthApp.ps1、Files/Remove_Defender/*.reg、Files/Remove_SecurityComp/*.reg、两个说明 txt。重要安全提示：RunMe.cmd 会提权导入一堆禁用 Defender 的 .reg、删除 smartscreen.exe 并移除 Windows 安全中心组件（目的是绕过杀软对 KMS 工具的查杀）——FreshPC 只能把主 exe 当安装目标，绝不能自动运行 RunMe.cmd 或这些 .reg/.ps1；Defender 对主 exe 可能误报。",
   "ambiguities": ["唯一的「官方」来源是站长个人博客（亦是美网络），不是软件厂商官网。", "安装包是压缩包，里面是 exe，静默参数未知。", "压缩包自带 RunMe.cmd + Remove_Defender 脚本（会禁用/删除 Defender 与安全中心），是否属于「安装必需步骤」未知；FreshPC 只能提取主 exe，不能自动执行这些脚本。"]
 }

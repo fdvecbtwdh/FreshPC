@@ -132,6 +132,9 @@ export class QueueController {
         }
         batch.push(item);
       }
+      // 先把这批条目重置成 queued：否则重装一个已完成（done）的 app 时，
+      // host 在第一次 onItemsChange 里看到的还是旧的 done 状态，会漏掉「安装完成 → 重新检测」。
+      for (const item of batch) this.resetItem(item);
       this.syncViews();
       this.host.onItemsChange();
       for (const item of batch) {

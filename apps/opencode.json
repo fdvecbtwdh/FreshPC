@@ -61,6 +61,14 @@
     "why": "上游 GitHub Releases 可镜像（gh-proxy），按规则不备份。",
     "targets": []
   },
+  "summary": "OpenCode 是一款带图形界面的 AI 编程助手，可以在聊天窗口里让 AI 帮忙写代码、改代码和解释代码，支持接入多种大模型。适合程序员和正在学习编程的用户。",
+  "recommendation": "optional",
+  "recommendReason": "属于编程辅助工具，普通用户用不到，写代码时再装。",
+  "detect": {
+    "displayNamePatterns": ["OpenCode"],
+    "publisher": "OpenCode",
+    "exePaths": ["%LOCALAPPDATA%\\ai.opencode.desktop\\opencode.exe", "%LOCALAPPDATA%\\ai.opencode.desktop\\OpenCode.exe", "%LOCALAPPDATA%\\Programs\\OpenCode\\OpenCode.exe"]
+  },
   "notes": "winget 还有 CLI 包 Anomaly.OpenCode（opencode-windows-x64.zip，portable zip）；这里清单只装桌面版。本机安装位置 ai.opencode.desktop。",
   "ambiguities": []
 }

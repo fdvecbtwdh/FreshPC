@@ -85,6 +85,14 @@
     "why": "有官方滚动直链；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "PotPlayer 是一款功能强大的本地视频播放器，支持几乎所有主流视频和音频格式，字幕显示和画面调节效果好，播放起来流畅省资源。适合经常在电脑上看电影、追剧或播放各种视频文件的用户。",
+  "recommendation": "optional",
+  "recommendReason": "经常在电脑上看视频会更舒服，系统自带播放器够用的话可以不装。",
+  "detect": {
+    "displayNamePatterns": ["PotPlayer"],
+    "publisher": "Kakao",
+    "exePaths": ["%ProgramFiles%\\DAUM\\PotPlayer\\PotPlayerMini64.exe", "%ProgramFiles(x86)%\\DAUM\\PotPlayer\\PotPlayerMini.exe"]
+  },
   "notes": "官网域名两个：新版 https://potplayer.tv/（winget manifest 的 Publisher/Homepage 用它，本机可访问 200），旧版 https://potplayer.daum.net/（本机连不上）。winget 包是 Daum.PotPlayer。",
   "ambiguities": ["官网到底是 daum.net 还是 .tv：winget 的 Publisher Url 是 potplayer.tv，Copyright 仍写 Daum Communications；两个都是官方的（.tv 是现在的国际站）。"]
 }

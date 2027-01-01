@@ -75,6 +75,14 @@
     "why": "上游是官方 GitHub Releases（ip7z/7zip，7-zip.org 直接链过去），gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "7-Zip 是一款免费的开源压缩解压软件，能打开和制作 7z、zip、rar 等常见压缩包，体积小、速度快。适合几乎所有电脑用户安装备用。",
+  "recommendation": "recommended",
+  "recommendReason": "免费的压缩解压工具，日常下载的压缩包都能轻松打开。",
+  "detect": {
+    "displayNamePatterns": ["7-Zip"],
+    "publisher": "Igor Pavlov",
+    "exePaths": ["%ProgramFiles%\\7-Zip\\7zFM.exe", "%ProgramFiles(x86)%\\7-Zip\\7zFM.exe"]
+  },
   "notes": "本机已装 7-Zip 26.02 (x64)（C:\\Program Files\\7-Zip）。同一 release 里还有 32 位 7z2607.msi/.exe、arm64、7z2607-extra.7z 等；winget manifest 同时列了 exe 与 msi 两种安装器。",
   "ambiguities": ["主源用 .msi（winget 也是 msi + wix）；7-Zip 传统的 .exe 安装器（/S）作为备选源。", "7-Zip 版本号是两段式「年.月」（26.07），资产名把点去掉（7z2607）。"]
 }

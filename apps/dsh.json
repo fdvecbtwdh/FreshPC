@@ -60,6 +60,14 @@
     "why": "有官方滚动直链（国内可直连）；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "DeepSeek Harness 是深度求索推出的桌面端 AI 助手，可以用 AI 辅助写代码、处理文件和完成自动化任务。适合开发者和经常使用 AI 工具的用户。",
+  "recommendation": "optional",
+  "recommendReason": "面向开发者和 AI 深度用户，平时用不到可以不装。",
+  "detect": {
+    "displayNamePatterns": ["DeepSeek Harness"],
+    "publisher": "DeepSeek",
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe"]
+  },
   "notes": "winget 里同名包有两个：DeepSeek.DeepSeekHarnessDesktop（0.4.1-alpha.1，develop 通道）与 DeepSeek.DeepSeekHarness（0.1.7-rc.1，moniker dsh）。本机装的是 0.2.2-rc.5，和 winget 两个都不完全对应，说明官方版本号迭代快、winget 更新滞后。官方 GitHub（deepseek-ai/deepseek-harness）只发 tag 没有安装包资产。DSH 默认端口：desktop 19387 / web 3080。",
   "ambiguities": ["winget 有两个 DeepSeek Harness 包，哪个是「主包」待定；官方滚动链接才是正路。", "「dsh」是 CLI 的 moniker，桌面端叫 DeepSeek Harness。"]
 }

@@ -77,6 +77,14 @@
     "why": "有官方接口 + 直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "腾讯会议是一款视频会议软件，支持在线开会和上网课、屏幕共享、会议录制与预约。适合经常远程开会、上网课或与同事、客户在线沟通的用户。",
+  "recommendation": "recommended",
+  "recommendReason": "远程开会、上网课常用，办公学习人群装机必备",
+  "detect": {
+    "displayNamePatterns": ["腾讯会议", "Tencent Meeting"],
+    "publisher": "腾讯",
+    "exePaths": ["%ProgramFiles%\\Tencent\\WeMeet\\wemeetapp.exe"]
+  },
   "notes": "本机腾讯会议 3.47.2.405（C:\\Program Files\\Tencent\\WeMeet）。安装器 NSIS（下载前 300KB 有 Nullsoft/NSIS 签名），winget manifest 的静默参数是 Silent: /SilentInstall=0。",
   "ambiguities": ["官网接口给的 3.50.0.441（officialwebsite 构建）比 winget 的 3.51.1.404（主通道 publish 构建）旧一个小版本；清单 observedVersion 取官网 API 的值，另一个源也列着。", "接口必须 GET + q（URL 编码 JSON 数组）+ nonce（16 位串）；POST 404。channel=0300000000 是国内主通道。"]
 }

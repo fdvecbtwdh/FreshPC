@@ -62,6 +62,14 @@
     "why": "有稳定官方直链（python.org/ftp），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Python 是一门简单易学的编程语言，安装后可以运行各种用 Python 写的小工具、脚本和自动化程序。适合学习编程的用户、学生，以及需要用 Python 运行某些软件或脚本的人。",
+  "recommendation": "optional",
+  "recommendReason": "普通用户一般用不到，学编程或运行 Python 工具时再装。",
+  "detect": {
+    "displayNamePatterns": ["Python 3.14"],
+    "publisher": "Python Software Foundation",
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\Python\\Python314\\python.exe", "%ProgramFiles%\\Python314\\python.exe"]
+  },
   "notes": "本机 Python 3.14.6（python.org 安装器，注册表里还有 3.12.10）。winget 包 Python.Python.3.14 的 InstallerType 是 burn（WiX Burn 的 exe），同时给出 32 位 python-3.14.11.exe、arm64 与便携 zip。",
   "ambiguities": ["python.org 当前最新的 Python 3 是 3.15.3；清单按用户给的 3.14 分支收（wingetId Python.Python.3.14）。", "静默参数 /quiet InstallAllUsers=0 PrependPath=1 Include_test=0 是 python.org 文档常见写法，winget manifest 未写 InstallerSwitches，本机也没实测。"]
 }

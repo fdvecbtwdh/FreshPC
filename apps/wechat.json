@@ -63,6 +63,14 @@
     "why": "有官方直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "微信是腾讯推出的即时通讯软件，可以聊天、语音视频通话、传文件、发朋友圈，还能用小程序和公众号。适合几乎所有日常沟通和办公的用户。",
+  "recommendation": "recommended",
+  "recommendReason": "聊天办公必备，几乎人人都在用",
+  "detect": {
+    "displayNamePatterns": ["微信", "WeChat"],
+    "publisher": "腾讯",
+    "exePaths": ["%ProgramFiles%\\Tencent\\Weixin\\Weixin.exe", "%ProgramFiles(x86)%\\Tencent\\WeChat\\WeChat.exe", "%ProgramFiles%\\Tencent\\WeChat\\WeChat.exe"]
+  },
   "notes": "本机微信 4.2.1.11（C:\\Program Files\\Tencent\\Weixin），安装器是 NSIS（nullsoft）。4.x 安装包文件名只到第三段版本号（WeChatWin_4.2.2.exe），第四段只在页面显示与 winget 版本号里。页面另写「适用于 Windows7 及以上版本」与 3.9.12 分支。",
   "ambiguities": ["微信 4.x 与 3.9.x 两条线并存：winget 把 3.9.12.57 记成 Tencent.WeChat、把 4.2.2.16 记成 Tencent.WeChat.Universal；清单按本机 4.2.1.11 收 Universal。", "官网页面标 4.2.2，winget 记 4.2.2.16，本机是 4.2.1.11。"]
 }

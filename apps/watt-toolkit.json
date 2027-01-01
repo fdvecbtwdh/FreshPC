@@ -76,6 +76,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Watt Toolkit（原名 Steam++）是一款游戏工具集，可以加速 Steam、Epic 等游戏平台的访问，还能管理多个 Steam 账号和查看好友价格信息。适合玩外服游戏、需要给游戏平台加速的用户。",
+  "recommendation": "optional",
+  "recommendReason": "主要用于游戏平台加速和账号多开，按需安装",
+  "detect": {
+    "displayNamePatterns": ["Watt Toolkit", "Steam++"],
+    "publisher": "蒸汽凡星",
+    "exePaths": ["%ProgramFiles%\\Steam++\\Steam++.exe"]
+  },
   "notes": "本机 Watt Toolkit 3.1.2025.0（注册表 Uninstall 键名还是 Steam++，Publisher 江苏蒸汽凡星科技有限公司）。winget search Watt Toolkit / Steam++ 都没有包。项目从 Steam++ 改名 Watt Toolkit，仓库仍是 BeyondDimension/SteamTools，资产名仍带 Steam++。",
   "ambiguities": ["项目改名：Steam++ → Watt Toolkit；仓库 BeyondDimension/SteamTools，资产名仍写 Steam++。", "jit 与 aot 两种发行版：默认取 jit，aot 与便携 7z 作为备选。"]
 }

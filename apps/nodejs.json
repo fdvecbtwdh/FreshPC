@@ -76,6 +76,14 @@
     "why": "有稳定官方直链（nodejs.org，滚动索引里给出精确版本），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Node.js 是一个用于运行和开发 JavaScript 程序的运行环境。很多网页开发工具、命令行工具和本地 AI 工具都需要它才能运行，适合程序员以及对编程或搭建工具感兴趣的用户。",
+  "recommendation": "optional",
+  "recommendReason": "普通用户一般用不到，搞编程或安装需要它的工具时再装。",
+  "detect": {
+    "displayNamePatterns": ["Node.js"],
+    "publisher": null,
+    "exePaths": ["%ProgramFiles%\\nodejs\\node.exe"]
+  },
   "notes": "本机 Node.js 24.18.0。任务给的 24.18.0 是本机已装版；截至 2027-01-01 的 Node LTS 主线已是 26 线（26.15.1，Lithium），24 线（Krypton）仍在维护，最新 24.24.0。winget 包 OpenJS.NodeJS.LTS 26.15.1 的 InstallerUrl 与本清单一致。",
   "ambiguities": ["「Node.js LTS」指哪条线：当前 LTS 是 26.x（Lithium）；本机 24.18.0 属 24.x（Krypton）维护线。清单 observedVersion 取当前 LTS 线，另留 v24.24.0 源。", "winget 另有 OpenJS.NodeJS（26.12.1，非 LTS 包）；LTS 包是 OpenJS.NodeJS.LTS。"]
 }

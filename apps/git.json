@@ -63,6 +63,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Git 是常用的版本管理工具，可以记录文件修改历史、方便多人协作开发。适合程序员和需要用到 Git 的开发者。",
+  "recommendation": "optional",
+  "recommendReason": "写代码或做开发时才需要，普通用户可不装。",
+  "detect": {
+    "displayNamePatterns": ["Git"],
+    "publisher": "Git",
+    "exePaths": ["%ProgramFiles%\\Git\\bin\\git.exe", "%ProgramFiles%\\Git\\cmd\\git.exe", "%LOCALAPPDATA%\\Programs\\Git\\bin\\git.exe"]
+  },
   "notes": "本机 Git 2.55.0.3（C:\\Program Files\\Git）。winget Git.Git 的 installer 是 inno，manifest 写 Silent: /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART。同一 release 还有 arm64 安装包、MinGit zip、PortableGit。",
   "ambiguities": ["Git 版本号分两套：Git 本体 2.56.1，Windows 构建 2.56.1.2（release tag 是 v2.56.1.windows.2），安装包文件名用后者。", "官网以 Git for Windows 项目页（gitforwindows.org）与 GitHub release 为准；git-scm.com 本机未单独核实。"]
 }
