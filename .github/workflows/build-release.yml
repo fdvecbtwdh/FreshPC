@@ -1,0 +1,178 @@
+﻿name: Build & Release
+
+# Every push to main builds the single-file portable exe and publishes a new
+# GitHub Release that acts as the update source for the app itself
+# (src-tauri/src/selfupdate.rs reads /releases/latest).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Serialize releases so two pushes to main cannot race on run_number / latest.
+concurrency:
+  group: build-release-main
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust (stable, x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ runner.os }}-cargo
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri app (single-file exe)
+        run: npm run tauri build
+
+      - name: Compute version and tag
+        id: version
+        shell: pwsh
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $conf = Get-Content -Raw -Encoding utf8 'src-tauri/tauri.conf.json' | ConvertFrom-Json
+          $base = [string]$conf.version
+          if ($base -notmatch '^\d+\.\d+\.\d+$') { throw "tauri.conf.json version '$base' is not X.Y.Z" }
+          $build = [int]$env:BUILD_NUMBER
+          if ($build -lt 1) { throw "invalid GITHUB_RUN_NUMBER '$env:BUILD_NUMBER'" }
+          # 4th numeric segment = workflow run number, so every push gets a new tag.
+          # selfupdate.rs compares numerically after dropping a leading "v":
+          #   0.1.0.5 > 0.1.0  (true), 0.1.0.5 > 0.1.0.4 (true)
+          $version = "$base.$build"
+          $tag = "v$version"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          Write-Host "version=$version tag=$tag"
+
+      - name: Package release assets
+        id: package
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'src-tauri/target/release/freshpc.exe'
+          if (-not (Test-Path $exe)) { throw "build artifact not found: $exe" }
+          $dir = 'dist-release'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          # Fixed asset name: selfupdate.rs picks the .exe asset whose name
+          # contains "freshpc" (and prefers "portable" as a tie-breaker).
+          Copy-Item -Path $exe -Destination "$dir/FreshPC.exe" -Force
+          $hash = (Get-FileHash "$dir/FreshPC.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $size = (Get-Item "$dir/FreshPC.exe").Length
+          if ($size -le 0) { throw "FreshPC.exe is empty" }
+          "$hash  FreshPC.exe" | Set-Content -Path "$dir/FreshPC.exe.sha256" -Encoding ascii
+          $publishedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+          $assetUrl = "https://github.com/$env:REPO/releases/download/$env:TAG/FreshPC.exe"
+          $releaseUrl = "https://github.com/$env:REPO/releases/tag/$env:TAG"
+          $latest = [ordered]@{
+            version      = $env:VERSION
+            tag          = $env:TAG
+            asset        = 'FreshPC.exe'
+            assetName    = 'FreshPC.exe'
+            assetUrl     = $assetUrl
+            releaseUrl   = $releaseUrl
+            sha256       = $hash
+            size         = $size
+            publishedAt  = $publishedAt
+            commit       = $env:COMMIT
+            notes        = "FreshPC $env:TAG (commit $env:COMMIT)"
+            assets       = @(
+              [ordered]@{ name = 'FreshPC.exe'; sha256 = $hash; size = $size }
+            )
+          }
+          $latest | ConvertTo-Json -Depth 5 | Set-Content -Path "$dir/latest.json" -Encoding utf8
+          "sha256=$hash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          "size=$size" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          Get-ChildItem $dir | ForEach-Object { Write-Host "$($_.Name) $($_.Length) bytes" }
+          Write-Host "sha256=$hash"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+          SIZE: ${{ steps.package.outputs.size }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # A re-run of the same workflow run reuses GITHUB_RUN_NUMBER, so make
+          # publishing idempotent: drop any existing release/tag with this name.
+          gh release delete $env:TAG --repo $env:REPO --yes --cleanup-tag 2>$null | Out-Null
+          $remoteTag = git ls-remote --tags origin "refs/tags/$env:TAG"
+          if ($remoteTag) { git push origin ":refs/tags/$env:TAG" | Out-Null }
+          if (Test-Path ".git/refs/tags/$env:TAG") { git tag -d $env:TAG | Out-Null }
+
+          $notesFile = 'dist-release/release-notes.md'
+          $lines = @(
+            "FreshPC $env:TAG - single-file portable exe",
+            "",
+            "- Version: $env:VERSION",
+            "- Commit: $env:COMMIT",
+            "- Asset: FreshPC.exe ($env:SIZE bytes)",
+            "- SHA256: $env:SHA256",
+            "",
+            "FreshPC.exe is the asset selected by download_self_update() in the app;",
+            "latest.json carries the same version/tag/asset/sha256/size metadata.",
+            "",
+            "## Changes"
+          )
+          $lines | Set-Content -Path $notesFile -Encoding utf8
+
+          gh release create $env:TAG dist-release/FreshPC.exe dist-release/FreshPC.exe.sha256 dist-release/latest.json --repo $env:REPO --target $env:COMMIT --title "FreshPC $env:TAG" --notes-file $notesFile --generate-notes --latest
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
+
+      - name: Verify published release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rel = gh release view $env:TAG --repo $env:REPO --json tagName,isLatest,url,assets | ConvertFrom-Json
+          if ($rel.tagName -ne $env:TAG) { throw "tag mismatch: $($rel.tagName)" }
+          if (-not $rel.isLatest) { throw "release $env:TAG is not marked latest" }
+          $names = @($rel.assets | ForEach-Object { $_.name })
+          foreach ($want in @('FreshPC.exe', 'FreshPC.exe.sha256', 'latest.json')) {
+            if ($names -notcontains $want) { throw "release asset missing: $want (have: $($names -join ', '))" }
+          }
+          # Same endpoint selfupdate.rs uses for check_self_update().
+          $api = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:REPO/releases/latest" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'freshpc-ci' }
+          if ($api.tag_name -ne $env:TAG) { throw "releases/latest returned $($api.tag_name), expected $env:TAG" }
+          $exeAsset = @($api.assets) | Where-Object { $_.name -eq 'FreshPC.exe' } | Select-Object -First 1
+          if (-not $exeAsset) { throw "releases/latest has no FreshPC.exe" }
+          Write-Host "OK $($rel.url) latest=$($api.tag_name) exe=$($exeAsset.size) bytes"
