@@ -77,6 +77,14 @@
     "why": "官方配置接口给直链，但直链在腾讯 CDN 不可镜像、且本机实测配置里的那个 URL 403；建议自建备份兜底。",
     "targets": ["own_github_backup"]
   },
+  "summary": "QQ 是腾讯推出的即时通讯软件，可以聊天、语音视频通话、传文件、建群，还有空间、邮箱等附带功能。适合平时用 QQ 和朋友、同学、同事联系或传文件的用户。",
+  "recommendation": "recommended",
+  "recommendReason": "国内常用的聊天工具，日常沟通和传文件都用得上。",
+  "detect": {
+    "displayNamePatterns": ["腾讯QQ", "QQ"],
+    "publisher": "腾讯",
+    "exePaths": ["%ProgramFiles%\\Tencent\\QQNT\\QQ.exe"]
+  },
   "notes": "本机 QQ 9.9.33.51802（NT 架构）。下载链接分散：官方配置 JSON 的 ntDownloadX64Url 在本机 403；同一版本 winget manifest 的 /QQNT/.../beta/... 链接可用（206）。安装器是 exe（winget 记 ElevationRequirement: elevatesSelf，Silent: /s）。",
   "ambiguities": ["官方 pcConfig.json 的 Windows.ntDownloadX64Url 在本机返回 403，实际可下的是 winget manifest 的 /QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe；两者版本号同为 9.9.38。", "winget 另有一个旧包 Tencent.QQ 9.5.3.28008（老 QQ）；清单按本机 QQ 9.9.33.51802 收 NT 包 Tencent.QQ.NT。", "官方配置 JSON 里 Windows.downloadUrl 还挂着一个更老的 PCQQ 9.7.25.29417（旧版 QQ，不是 NT）。"]
 }

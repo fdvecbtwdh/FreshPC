@@ -73,6 +73,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Mister Download Manager（简称 MDM）是一款免费的多线程下载工具，可以同时分段下载大文件并支持断点续传。界面简洁、没有广告，适合经常下载大文件（如系统镜像、游戏安装包）的用户。",
+  "recommendation": "optional",
+  "recommendReason": "普通上网用浏览器自带下载就够了，需要下载大文件时再装。",
+  "detect": {
+    "displayNamePatterns": ["Mister Download Manager"],
+    "publisher": "Ahmed Nefzaoui",
+    "exePaths": ["%ProgramFiles%\\Mister Download Manager\\Mister Download Manager.exe"]
+  },
   "notes": "装前依赖 Microsoft.VCRedist.2015+.x64（winget manifest 里写的依赖）。仓库里 release 资产很多（含 android/linux/macos/symbols），FreshPC 只取 windows x64 setup。",
   "ambiguities": ["官方安装器文件名里的 x64/x86 区分：-setup.exe 是默认（x64），-setup-x86.exe 是 32 位。"]
 }

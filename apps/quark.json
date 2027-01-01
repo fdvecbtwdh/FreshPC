@@ -63,6 +63,14 @@
     "why": "有官方滚动直链（夸克 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "夸克是一款桌面客户端，把夸克网盘、文件传输和 AI 搜索助手等功能集成在一起，可以存文件、看视频、快速传文件。适合需要大容量网盘和常用上网工具的用户。",
+  "recommendation": "optional",
+  "recommendReason": "网盘和文件传输按需使用，平时不太用可以先不装",
+  "detect": {
+    "displayNamePatterns": ["夸克", "Quark"],
+    "publisher": "动悦",
+    "exePaths": ["%ProgramFiles%\\Quark\\quark.exe"]
+  },
   "notes": "本机装的是「夸克」PC 客户端 7.8.0.1130（C:\\Program Files\\Quark，Publisher 广州市动悦信息技术有限公司，build_info.json: product_version 7.8.0.1130 / product_channel pcquark@homepage_oficial@999 / output_exe_name QuarkPC_V7.8.0.1130_windows_pf5001_(zh-cn)_release_999_(Build261231161859)）——和 winget 的 Alibaba.Quark 同一产品（7.7.8.1125 → 7.8.0.1130 是自动更新）。安装器 inno。",
   "ambiguities": ["任务写「夸克网盘 7.8.0.1130」，本机实际装的是「夸克」PC 客户端 7.8.0.1130（QuarkPC，winget Alibaba.Quark）；winget 里还有单独的 Alibaba.QuarkCloudDrive 3.24.0（夸克网盘客户端），是另一个客户端。清单按本机收 Alibaba.Quark。", "公开直链只到 7.7.8.1125，本机 7.8.0.1130 来自客户端自动更新；按 build_info 的命名试过 QuarkPC_V7.8.0.1130_windows_pf5001_... 得到 404。", "官网首页 downloadConfig.downloadLink 挂的是 2024 年的 QuarkPC_V1.2.5.25（pcquark@store_guanwang），比 winget 还旧，不要用。"]
 }

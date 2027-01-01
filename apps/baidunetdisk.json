@@ -76,6 +76,14 @@
     "why": "有官方直链（百度 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "百度网盘是百度推出的云存储工具，可以用来备份文件、分享资料和下载网上资源。适合需要用网盘存文件或接收别人分享的大文件的用户。",
+  "recommendation": "optional",
+  "recommendReason": "只有需要用百度网盘存文件或下载别人分享的资源时才需要安装。",
+  "detect": {
+    "displayNamePatterns": ["百度网盘", "Baidu Netdisk", "BaiduNetdisk"],
+    "publisher": null,
+    "exePaths": ["%APPDATA%\\baidu\\BaiduNetdisk\\BaiduNetdisk.exe", "%ProgramFiles(x86)%\\Baidu\\BaiduNetdisk\\BaiduNetdisk.exe"]
+  },
   "notes": "本机百度网盘 8.6.0（安装目录在 %APPDATA%\\baidu\\BaiduNetdisk）。官网下载页实测 200，但最新直链只能从 winget manifest 取；页面里另一个 href 是 issuecdn.baidupcs.com/issue/netdisk/yunguanjia/channel/BaiduNetdisk_bydh_7.43.0.4.exe（合作渠道包，更旧）。安装器 NSIS（nullsoft）。",
   "ambiguities": ["官网不吐最新直链（页面 JS bundle 停在 7.45.2.1），清单的版本号与 URL 取自 winget manifest Baidu.BaiduNetdisk 8.11.7。", "该 CDN 不接受 HEAD（返回 405），实测用 Range GET。"]
 }

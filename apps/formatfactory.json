@@ -76,6 +76,14 @@
     "why": "有官方直链（厂商 CDN），但非 GitHub 不可镜像、且官网不公布哈希；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "格式工厂是一款国产多媒体格式转换工具，能把视频、音频、图片转换成各种常见格式，还能做简单剪辑和合并。适合需要转换文件格式的普通用户。",
+  "recommendation": "optional",
+  "recommendReason": "需要转换音视频格式时才用，平时不常用可以不装。",
+  "detect": {
+    "displayNamePatterns": ["FormatFactory", "格式工厂"],
+    "publisher": "FreeTime",
+    "exePaths": ["%ProgramFiles(x86)%\\FormatFactory\\FormatFactory.exe", "%ProgramFiles%\\FormatFactory\\FormatFactory.exe"]
+  },
   "notes": "本机 FormatFactory 5.12.0.0（Publisher FreeTime）。没有 winget 包（winget search FormatFactory 无结果）。安装包前 3MB 是 7z SFX 自解压结构（没看到 NSIS/Inno 签名），静默参数未知。官网首页 http://www.pcfreetime.com/ 实测 200，但页内的 download.php / freedownload.php 都是 404；/formatfactory/index.html 返回宝塔默认空白页。",
   "ambiguities": ["官网下载入口在 formatfactory/index.php（中文页）；旧的 index.html 是宝塔默认页，download.php / freedownload.php 也 404。", "安装器是 7z SFX，静默参数未公开（清单留 null）；官网也不公布 sha256。"]
 }

@@ -76,6 +76,14 @@
     "why": "有滚动官方直链（微软 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Visual Studio Code 是微软推出的免费代码编辑器，支持写代码、改配置文件、看文档，还能通过扩展支持各种编程语言。适合程序员、学生和需要经常编辑文本的用户。",
+  "recommendation": "recommended",
+  "recommendReason": "写代码和改配置常用，开发学习装机必备",
+  "detect": {
+    "displayNamePatterns": ["Visual Studio Code"],
+    "publisher": "Microsoft",
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe", "%ProgramFiles%\\Microsoft VS Code\\Code.exe"]
+  },
   "notes": "本机 VS Code 1.129.1（装在 D:\\Microsoft VS Code，机器级）。winget 包 Microsoft.VisualStudioCode 在 1.151.1 同时提供 user 作用域（VSCodeUserSetup）与 machine 作用域（VSCodeSetup）以及 arm64 变体。",
   "ambiguities": ["User 安装包（默认，免管理员，winget 也用它）vs System 安装包，两个官方都提供。", "微软 Docs 的另一种写法 os=win32-x64-user 与 update.code.visualstudio.com/latest/win32-x64/stable 都能拿到，本清单两个入口都实测过。"]
 }

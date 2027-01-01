@@ -81,10 +81,36 @@ pub struct AppDoc {
     pub sources: Vec<SourceEntry>,
     #[serde(default)]
     pub backup: BackupInfo,
+    /// 面向普通用户的一两句话介绍（详情页「这是什么」）。
+    #[serde(default)]
+    pub summary: String,
+    /// 给普通用户的简单建议：`recommended` | `optional` | `caution`。
+    #[serde(default)]
+    pub recommendation: String,
+    #[serde(rename = "recommendReason", default)]
+    pub recommend_reason: String,
+    /// 本机已安装检测线索（见 `detect.rs`）。
+    #[serde(default)]
+    pub detect: DetectRule,
     #[serde(default)]
     pub notes: String,
     #[serde(default)]
     pub ambiguities: Vec<String>,
+}
+
+/// `apps/<id>.json` 里的 `detect` 字段：检测本机是否已安装的线索。
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct DetectRule {
+    /// 不区分大小写的子串，匹配注册表 Uninstall 键的 DisplayName（OR 关系）。
+    #[serde(default)]
+    pub display_name_patterns: Vec<String>,
+    /// 可选：不区分大小写的子串，匹配注册表 Publisher；填了就要求同时命中。
+    #[serde(default)]
+    pub publisher: Option<String>,
+    /// 常见安装路径（支持 `%ProgramFiles%` 等环境变量占位符）。
+    #[serde(default)]
+    pub exe_paths: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -195,7 +221,7 @@ pub fn embedded_index() -> IndexFile {
     .clone()
 }
 
-fn embedded_app_text(id: &str) -> Option<&'static str> {
+pub(crate) fn embedded_app_text(id: &str) -> Option<&'static str> {
     BUNDLED_APP_FILES
         .iter()
         .find(|(k, _)| *k == id)
@@ -231,12 +257,19 @@ pub fn load_index() -> (IndexFile, &'static str) {
 }
 
 /// 读某个程序的 `<id>.json`：缓存优先，没有就用内置。
+/// 老版本缓存里缺的 UI/检测字段（`summary` / `recommendation` / `recommendReason` / `detect`）
+/// 用内置清单补齐——只补空的，不覆盖缓存里已有的内容（远端刷新后自然会拿到新文件）。
 pub fn load_app(id: &str) -> Result<(AppDoc, &'static str), String> {
     if !paths::is_safe_id(id) {
         return Err(format!("非法 id: {}", id));
     }
-    if let Some(doc) = paths::read_json::<AppDoc>(&paths::catalog_app_path(id)) {
+    if let Some(mut doc) = paths::read_json::<AppDoc>(&paths::catalog_app_path(id)) {
         if !doc.id.is_empty() {
+            if let Some(text) = embedded_app_text(id) {
+                if let Ok(embedded) = serde_json::from_str::<AppDoc>(text) {
+                    fill_missing_ui_fields(&mut doc, &embedded);
+                }
+            }
             return Ok((doc, "cache"));
         }
     }
@@ -245,6 +278,29 @@ pub fn load_app(id: &str) -> Result<(AppDoc, &'static str), String> {
         return Ok((doc, "bundled"));
     }
     Err(format!("找不到程序配置: {}", id))
+}
+
+/// 用内置文档补齐旧缓存缺的新字段（只补空值）。
+fn fill_missing_ui_fields(doc: &mut AppDoc, embedded: &AppDoc) {
+    if doc.summary.trim().is_empty() {
+        doc.summary = embedded.summary.clone();
+    }
+    if doc.recommendation.trim().is_empty() {
+        doc.recommendation = embedded.recommendation.clone();
+    }
+    if doc.recommend_reason.trim().is_empty() {
+        doc.recommend_reason = embedded.recommend_reason.clone();
+    }
+    let d = &doc.detect;
+    let rule_empty = d.display_name_patterns.is_empty()
+        && d.exe_paths.is_empty()
+        && d.publisher
+            .as_deref()
+            .map(|p| p.trim().is_empty())
+            .unwrap_or(true);
+    if rule_empty {
+        doc.detect = embedded.detect.clone();
+    }
 }
 
 // ---------- 对外返回结构 ----------
@@ -442,14 +498,47 @@ mod tests {
     use super::*;
 
     #[test]
-    fn embedded_index_parses_and_has_14_apps() {
+    fn embedded_index_parses_and_has_all_apps() {
         let idx = embedded_index();
-        assert_eq!(idx.apps.len(), 14, "清单应有 14 个程序");
+        assert_eq!(idx.apps.len(), 34, "清单应有 34 个程序");
         assert_eq!(idx.schema_version, 1);
         let mut ids: Vec<&str> = idx.apps.iter().map(|a| a.id.as_str()).collect();
         ids.sort();
         ids.dedup();
-        assert_eq!(ids.len(), 14, "id 不能重复");
+        assert_eq!(ids.len(), 34, "id 不能重复");
+    }
+
+    #[test]
+    fn every_embedded_doc_has_user_facing_fields_and_detect_hints() {
+        let idx = embedded_index();
+        for entry in &idx.apps {
+            let text = embedded_app_text(&entry.id).unwrap();
+            let doc: AppDoc = serde_json::from_str(text).unwrap();
+            assert!(
+                !doc.summary.trim().is_empty(),
+                "{} 缺 summary（详情页简介）",
+                entry.id
+            );
+            assert!(
+                matches!(doc.recommendation.as_str(), "recommended" | "optional" | "caution"),
+                "{} 的 recommendation 非法: {:?}",
+                entry.id,
+                doc.recommendation
+            );
+            assert!(
+                !doc.recommend_reason.trim().is_empty(),
+                "{} 缺 recommendReason",
+                entry.id
+            );
+            let d = &doc.detect;
+            assert!(
+                !d.display_name_patterns.is_empty()
+                    || !d.exe_paths.is_empty()
+                    || doc.winget_id.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false),
+                "{} 没有任何已安装检测线索（displayNamePatterns / exePaths / wingetId 全空）",
+                entry.id
+            );
+        }
     }
 
     #[test]
@@ -487,5 +576,53 @@ mod tests {
     fn embedded_docs_cover_all_files() {
         let idx = embedded_index();
         assert_eq!(BUNDLED_APP_FILES.len(), idx.apps.len());
+    }
+
+    #[test]
+    fn fill_missing_ui_fields_only_fills_blanks() {
+        let mut old = AppDoc {
+            id: "steam".into(),
+            summary: String::new(),
+            recommendation: String::new(),
+            recommend_reason: String::new(),
+            ..Default::default()
+        };
+        let emb = AppDoc {
+            id: "steam".into(),
+            summary: "简介".into(),
+            recommendation: "optional".into(),
+            recommend_reason: "原因".into(),
+            detect: DetectRule {
+                display_name_patterns: vec!["Steam".into()],
+                publisher: Some("Valve".into()),
+                exe_paths: vec!["%ProgramFiles(x86)%\\Steam\\steam.exe".into()],
+            },
+            ..Default::default()
+        };
+        fill_missing_ui_fields(&mut old, &emb);
+        assert_eq!(old.summary, "简介");
+        assert_eq!(old.recommendation, "optional");
+        assert_eq!(old.recommend_reason, "原因");
+        assert_eq!(old.detect.display_name_patterns, vec!["Steam".to_string()]);
+        assert_eq!(old.detect.publisher.as_deref(), Some("Valve"));
+
+        // 已有内容不覆盖（包括只给了 patterns 的旧规则）
+        let mut has = AppDoc {
+            id: "x".into(),
+            summary: "保留".into(),
+            recommendation: "caution".into(),
+            recommend_reason: "我的".into(),
+            detect: DetectRule {
+                display_name_patterns: vec!["Own".into()],
+                publisher: None,
+                exe_paths: vec![],
+            },
+            ..Default::default()
+        };
+        fill_missing_ui_fields(&mut has, &emb);
+        assert_eq!(has.summary, "保留");
+        assert_eq!(has.recommendation, "caution");
+        assert_eq!(has.recommend_reason, "我的");
+        assert_eq!(has.detect.display_name_patterns, vec!["Own".to_string()]);
     }
 }

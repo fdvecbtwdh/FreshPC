@@ -49,6 +49,14 @@
     "why": "有官方直链；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Epic Games 启动器是 Epic 游戏平台的客户端，用来下载、安装和启动游戏，每周还能免费领取游戏。适合玩电脑游戏的玩家。",
+  "recommendation": "optional",
+  "recommendReason": "只在玩 Epic 平台游戏时才需要，平时不用可以不装。",
+  "detect": {
+    "displayNamePatterns": ["Epic Games Launcher"],
+    "publisher": "Epic Games",
+    "exePaths": ["%ProgramFiles(x86)%\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe", "%ProgramFiles(x86)%\\Epic Games\\Launcher\\Portal\\Binaries\\Win32\\EpicGamesLauncher.exe"]
+  },
   "notes": "重点歧义：Epic 现在有两条线——旧的 Legacy 启动器（winget 包 EpicGames.EpicGamesLauncher，展示名里写着 \"(Legacy)\"，MSI 走 akamaized）与 2026-10 发布的 新 Preview 启动器（官方页 https://launcher.epicgames.com/，装在 Windows 10/11 上并会自动卸掉 Legacy）。winget manifest 里也注明「winget 会把 Legacy 误报成新 Preview 的更新」。本清单默认按 winget 的 Legacy MSI 收录，新 Preview 安装包链接未验证（后续补）。",
   "ambiguities": [
     "Legacy vs Preview（新启动器）：默认收 Legacy（winget 有包、直链可验证）。",

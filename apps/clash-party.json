@@ -61,6 +61,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Clash Party 是一款网络代理客户端，支持多种代理协议，可用来管理节点和分流规则。适合有自己节点配置、需要管理网络代理的用户。",
+  "recommendation": "caution",
+  "recommendReason": "这是网络代理工具，需要自己准备节点配置，使用前请了解相关规定，谨慎安装。",
+  "detect": {
+    "displayNamePatterns": ["Clash Party"],
+    "publisher": "mihomo",
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\Clash Party\\Clash Party.exe", "%ProgramFiles%\\Clash Party\\Clash Party.exe"]
+  },
   "notes": "歧义说明：用户原话只说「clash」，本机装的是 Clash Party（mihomo-party-org，2.0.6），因此按 Clash Party 收录。clashparty.org 首页的「立即下载」指向 GitHub releases/latest。安装器是 electron-builder 的 NSIS（nullsoft）。",
   "ambiguities": ["「clash」在用户语境里是泛指（Clash Verge / Clash Mi / Clash Party 都可能），本清单按本机已装的 Clash Party 收录。"]
 }

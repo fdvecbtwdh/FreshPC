@@ -49,6 +49,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Obsidian 是一款本地笔记软件，笔记以普通文件形式保存在自己电脑上，支持用标签和链接把笔记串成知识库，并有不少插件可扩展功能。适合喜欢写笔记、整理资料或搭建个人知识库的用户。",
+  "recommendation": "optional",
+  "recommendReason": "适合有做笔记、整理知识习惯的人，不需要写笔记可以不装。",
+  "detect": {
+    "displayNamePatterns": ["Obsidian"],
+    "publisher": null,
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\Obsidian\\Obsidian.exe", "%ProgramFiles%\\Obsidian\\Obsidian.exe"]
+  },
   "notes": "本机 Obsidian 1.14.4。仓库 obsidianmd/obsidian-releases 只放 release 资产不放源码；winget manifest 的 InstallerUrl 是同一个 GitHub 资产（nullsoft）。",
   "ambiguities": []
 }

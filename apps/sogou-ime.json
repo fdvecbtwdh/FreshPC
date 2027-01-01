@@ -63,6 +63,14 @@
     "why": "有官方直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "搜狗输入法是一款中文拼音输入法，支持拼音打字、词语联想、云候选，还有表情、皮肤和丰富词库。适合每天需要大量输入中文的用户。",
+  "recommendation": "recommended",
+  "recommendReason": "中文打字必备，大多数人装机都用得上",
+  "detect": {
+    "displayNamePatterns": ["搜狗输入法", "Sogou Input", "Sogou Pinyin"],
+    "publisher": "Sogou",
+    "exePaths": ["%ProgramFiles(x86)%\\SogouInput\\SogouExe\\SogouExe.exe"]
+  },
   "notes": "本机搜狗输入法 16.11.0.7076（C:\\Program Files (x86)\\SogouInput）。安装器 NSIS（下载前 300KB 有 Nullsoft/NSIS 签名）。两个官方包版本号相同（16.12.0.7354），大小差 29,120 字节；只有 winget 的 build 包有 hash。",
   "ambiguities": ["官网首页链接（pinyin_guanwang_…）与 winget manifest 链接（_sogou_pinyin_…_0.exe）是两个不同的官方安装包，版本号相同；默认用官网首页那个，winget 那个作为备选。"]
 }

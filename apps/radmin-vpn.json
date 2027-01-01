@@ -62,6 +62,14 @@
     "why": "有可用的官方直链（只是不可被 gh-proxy 镜像），按新规则不强制自建备份；建议留一份兜底。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Radmin VPN 能把几台电脑连成一个虚拟局域网，即使大家不在同一个地方，也能像在同一个办公室一样互传文件、共享文件夹或联机玩游戏。适合远程办公和局域网联机玩的用户。",
+  "recommendation": "optional",
+  "recommendReason": "远程组网需求比较小众，需要时再装",
+  "detect": {
+    "displayNamePatterns": ["Radmin VPN"],
+    "publisher": "Famatech",
+    "exePaths": ["%ProgramFiles(x86)%\\Radmin VPN\\Radmin.exe"]
+  },
   "notes": "Famatech 未改名：控制类产品是 Radmin（radmin.com），虚拟局域网产品是 Radmin VPN（radmin-vpn.com，radmin.com 首页也链过去）。安装时需要管理员权限注册虚拟网卡（Famatech Radmin VPN Ethernet Adapter）。",
   "ambiguities": ["用户叫 radminlan，实际是 Radmin VPN（不是旧版 Hamachi / 也不是 Radmin 远程控制）。"]
 }

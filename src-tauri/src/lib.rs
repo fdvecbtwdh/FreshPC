@@ -1,6 +1,7 @@
 //! FreshPC 后端核心（Tauri 2 commands）。接口文档见 `docs/dev.md`。
 
 mod catalog;
+mod detect;
 mod download;
 mod install;
 mod mirrors;
@@ -52,6 +53,17 @@ async fn startup_refresh() -> Result<Option<catalog::RefreshResult>, String> {
         None => Ok(None),
         Some(r) => r.map(Some),
     }
+}
+
+// ---------- 本机已安装检测 ----------
+
+/// 检测程序是否已安装在本机（注册表 Uninstall 键 + `winget list` + 常见安装路径）。
+/// `ids` 省略时检测整个清单；返回顺序与入参一致。
+#[tauri::command]
+async fn detect_installed(ids: Option<Vec<String>>) -> Result<Vec<detect::DetectResult>, String> {
+    tokio::task::spawn_blocking(move || detect::detect_installed(ids.as_deref()))
+        .await
+        .map_err(|e| format!("检测本机已安装任务异常: {}", e))?
 }
 
 // ---------- 镜像 ----------
@@ -155,6 +167,7 @@ pub fn run() {
             set_settings,
             list_apps,
             get_app,
+            detect_installed,
             refresh_catalog,
             startup_refresh,
             get_mirrors,

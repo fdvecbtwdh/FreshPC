@@ -49,6 +49,14 @@
     "why": "有官方直链；非 GitHub 不可镜像，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "AudioRelay 能把电脑上的声音通过网络实时传到手机、平板或其他电脑上播放，也能把手机当作电脑的音响或麦克风。适合想在手机上无线听电脑声音、或有远程音频传输需求的用户。",
+  "recommendation": "optional",
+  "recommendReason": "只是偶尔需要把电脑声音传到手机，需要时再装即可。",
+  "detect": {
+    "displayNamePatterns": ["AudioRelay"],
+    "publisher": "Asapha Halifa",
+    "exePaths": ["%LOCALAPPDATA%\\Programs\\AudioRelay\\AudioRelay.exe", "%ProgramFiles%\\AudioRelay\\AudioRelay.exe"]
+  },
   "notes": "这个软件上游很久没更新：winget manifest 的 ReleaseDate 是 2023-04-02，官网下载页也还是 0.27.5。安装包很大（71MB），Freeware。",
   "ambiguities": []
 }

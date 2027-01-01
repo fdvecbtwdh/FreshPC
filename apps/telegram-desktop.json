@@ -62,6 +62,14 @@
     "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
     "targets": []
   },
+  "summary": "Telegram 是一款主打速度和隐私的即时通讯软件，支持超大群组、频道订阅、发送大文件和多设备同步。适合有海外沟通需求、或喜欢通过频道获取资讯的用户。",
+  "recommendation": "optional",
+  "recommendReason": "聊天软件按需选择，日常国内沟通不一定要装",
+  "detect": {
+    "displayNamePatterns": ["Telegram Desktop", "Telegram"],
+    "publisher": "Telegram",
+    "exePaths": ["%APPDATA%\\Telegram Desktop\\Telegram.exe", "%LOCALAPPDATA%\\Telegram Desktop\\Telegram.exe"]
+  },
   "notes": "本机 Telegram Desktop 7.3.3（%APPDATA%\\Telegram Desktop）。本机网络到 telegram.org / desktop.telegram.org / t.me 全部超时，所以官方滚动入口没法实测；GitHub 的 tdesktop release 资产实测 206 且与 winget manifest 一致。",
   "ambiguities": ["官方滚动链接 telegram.org/dl/desktop/win64 在本机不可达，无法确认它当前是否 302 到同一个 GitHub 资产；清单以 GitHub release 为主源。"]
 }

@@ -75,6 +75,14 @@
     "why": "有官方直链；非 GitHub 不可镜像，且本机验证下载受限，建议自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "NVIDIA App 是英伟达显卡的官方管理工具，用来更新显卡驱动、查看显卡状态，还能优化游戏画面设置和录制游戏画面。适合使用英伟达显卡的电脑用户。",
+  "recommendation": "optional",
+  "recommendReason": "用英伟达显卡时用来更新驱动，其他显卡的电脑不需要装。",
+  "detect": {
+    "displayNamePatterns": ["NVIDIA App"],
+    "publisher": "NVIDIA",
+    "exePaths": ["%ProgramFiles%\\NVIDIA Corporation\\NVIDIA App\\CEF\\NVIDIA App.exe"]
+  },
   "notes": "winget 里现在查不到 Nvidia.App（winget show Nvidia.App / winget search Nvidia 都没有），只有 msstore XP8CLZL93F5Z4P；chocolatey 社区包 nvidia-app（11.0.9.565，比官网 11.0.9.603 旧）。NVIDIA 官方 FAQ 给的下载页就是 nvidia.com/en-us/software/nvidia-app/。安装器会自检有没有 NVIDIA GPU，没 GPU 会什么都不做。",
   "ambiguities": ["官方页有两个版本号体系：官网下载页 11.0.9.603，OTA 自更新接口只给 11.0.5.420，chocolatey 是 11.0.9.565 —— 以官网下载页为准。", "本机网络对 nvidia 下载域返回 403，未实测文件大小/sha256。"]
 }

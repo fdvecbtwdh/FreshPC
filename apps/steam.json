@@ -84,6 +84,14 @@
     "why": "官方 CDN 滚动直链可直连；不强制自建备份。",
     "targets": ["own_github_backup"]
   },
+  "summary": "Steam 是全球主流的电脑游戏平台，可以购买、下载和游玩游戏，也有好友聊天、云存档和创意工坊。适合玩游戏、和朋友联机或管理游戏库的用户。",
+  "recommendation": "optional",
+  "recommendReason": "玩游戏时才会用到，不玩游戏可以不装",
+  "detect": {
+    "displayNamePatterns": ["Steam"],
+    "publisher": "Valve",
+    "exePaths": ["%ProgramFiles(x86)%\\Steam\\steam.exe"]
+  },
   "notes": "winget 的 manifest 用的就是 cdn.akamai.steamstatic.com/.../SteamSetup.exe（同一个滚动 URL），SHA256 是抓取那一刻的值。本机网络访问 store.steampowered.com 超时，所以官方页面本身没能实测 200，但四个 Valve CDN 镜像都实测 200 且大小一致（2380800 字节）。",
   "ambiguities": []
 }

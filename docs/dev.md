@@ -38,7 +38,8 @@ cd src-tauri && cargo test live_ -- --ignored --nocapture --test-threads=1   # �
 
 ```
 package.json / vite.config.ts / tsconfig.json / index.html   前端（vanilla-ts + Vite，最简）
-src/main.ts, src/styles.css                                  占位页（只调 list_apps / get_settings）
+src/main.ts, src/detail.ts, src/queue.ts, src/settings-page.ts, src/styles.css
+                                                             Fluent UI：侧栏列表 + 详情页 + 底部停靠区 + 设置页（见 docs/ui.md）
 mirrors.json                                                 镜像与仓库地址配置（仓库是源，客户端可热更新）
 docs/dev.md                                                  本文档
 scripts/gen-icons.mjs                                        生成 src-tauri/icons（无第三方依赖）
@@ -53,7 +54,8 @@ src-tauri/
     settings.rs        设置读写（settings.json）
     net.rs             reqwest 客户端 + 超时文本抓取
     mirrors.rs         mirrors.json 结构、模板展开、raw CDN 回退拉取、热更新
-    catalog.rs         列表缓存/内置默认/refresh_catalog/list_apps
+    catalog.rs         列表缓存/内置默认/refresh_catalog/list_apps（AppDoc 含 summary/recommendation/detect）
+    detect.rs          本机已安装检测：注册表 Uninstall 键 + winget list + 常见安装路径（detect_installed）
     resolver.rs        按 latest.resolver 产出候选下载 URL（含镜像变体；fixed/redirect/
                        github_latest_asset/vendor_api/scrape_page/winget_manifest）
     speedtest.rs       Range 256KB 测速 + 选源顺序
@@ -120,6 +122,12 @@ src-tauri/
   - `catalog://updated`（`RefreshResult`）
   - `catalog://update-failed`（错误字符串）
 - `startup_refresh()` 命令是同一逻辑的手动/按需封装（开关关掉时返回 `null`，不联网）。
+- `apps/<id>.json` 的可选字段（serde 都有 `default`，旧缓存/旧文件缺字段也能解析）：
+  - `summary`（string）：面向普通用户的一两句话介绍（详情页「这是什么」）；
+  - `recommendation`（`recommended` \| `optional` \| `caution`）+ `recommendReason`（string）：
+    详情页「要不要选」的建议与原因；
+  - `detect`（`DetectRule { displayNamePatterns: string[], publisher: string?, exePaths: string[] }`）：
+    本机已安装检测线索（见 §12.1）。34 个程序都补齐了这三个字段；catalog 单测会校验非空/取值合法。
 
 ## 7. 解析（resolver）→ 候选下载 URL
 
@@ -236,7 +244,8 @@ src-tauri/
 | `get_settings` | — | `Settings` |
 | `set_settings` | `{ settings }` | `Settings`（写盘后的） |
 | `list_apps` | — | `CatalogList { source: "cache"\|"bundled", updatedAt, apps: AppSummary[], missing[] }` |
-| `get_app` | `{ id }` | `AppDoc`（`apps/<id>.json` 原结构） |
+| `get_app` | `{ id }` | `AppDoc`（`apps/<id>.json` 原结构，含 `summary` / `recommendation` / `recommendReason` / `detect`） |
+| `detect_installed` | `{ ids? }`（省略=整个清单） | `DetectResult[] { appId, installed, version?, matchedName?, method }`（见 §12.1） |
 | `refresh_catalog` | — | `RefreshResult { updated, appsCount, appsUpdated, keptCached[], failed[{id,error}], indexUpdatedAt, via, durationMs }` |
 | `startup_refresh` | — | `RefreshResult \| null`（开关关了为 null） |
 | `get_mirrors` | — | `MirrorsConfig` |
@@ -260,6 +269,50 @@ src-tauri/
 | `catalog://update-failed` | 错误字符串 |
 
 事件监听需要 `core:event:default`（`capabilities/default.json` 里的 `core:default` 已包含）。
+
+### 12.1 本机已安装检测（`detect_installed`，`src-tauri/src/detect.rs`）
+
+- 输入：`ids?: string[]`（省略或空数组 = `apps/index.json` 里的全部 id；非法 id 直接返回 Err；
+  重复 id 去重）。输出顺序与入参一致：`{ appId, installed, version, matchedName, method }`。
+- `method` 取值：`registry` | `winget` | `path` | `none`（判定顺序即优先级，命中即返回；都没有则
+  `installed=false, version=null, matchedName=null, method="none"`，不硬凑）。
+- **数据源**（一次调用各扫一遍，供所有 app 复用）：
+  1. **注册表 Uninstall 键**（`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall`、
+     `HKLM\SOFTWARE\WOW6432Node\...\Uninstall`、`HKCU\SOFTWARE\...\Uninstall`、
+     `HKCU\SOFTWARE\WOW6432Node\...\Uninstall`）：枚举子键，读 `DisplayName` / `DisplayVersion` /
+     `Publisher`（`REG_SZ` / `REG_EXPAND_SZ`，UTF-16）。用 `windows-sys` 的 `RegOpenKeyExW` /
+     `RegEnumKeyExW` / `RegQueryValueExW`，不额外起进程。非 Windows 平台返回空列表。
+  2. **`winget list --disable-interactivity --accept-source-agreements`**（只有清单里存在 `wingetId`
+     时才跑；`CREATE_NO_WINDOW`，stdout 重定向到临时文件（不用管道，避免缓冲区写满或孙进程握着写端导致
+     读线程卡死），轮询 `try_wait`，25 秒超时 `kill()+wait()`，结束后删除临时文件）：
+     - **只有正常退出才使用输出**；超时/被杀/为空一律当作没有 winget（返回 `None`，回退注册表+路径），
+       不拿半张表下 `installed=false` 的结论；
+     - 解析：逐行按「2 个及以上连续空白」切列，要求 **Id 列**（不区分大小写）与 `wingetId` 全等，
+       或与截断的 Id 列（`前缀...` / `前缀…`，前缀 ≥6 字符且 `wingetId` 以它开头）匹配，版本取紧随
+       Id 列后的那一列里第一个数字开头的 token。这样 `Git.Git` 不会误命中 `Git.Git.Extras`，
+       Name 列出现同样文字也不会当 Id；
+     - `wingetId` 取 app 的 `wingetId`，为空时回退 `latest.resolver.wingetId`；
+     - 同进程缓存 5 分钟：**全量检测**（`ids` 省略/空，启动与用户点「重新检测」）强制重跑；
+       **子集刷新**（`ids` 非空，如安装完成后只重查那几个 app）优先用缓存，避免每次再等 ~12 秒。
+  3. **常见安装路径**：`detect.exePaths` 逐条展开 `%ProgramFiles%` / `%ProgramFiles(x86)%` /
+     `%LOCALAPPDATA%` / `%APPDATA%` 等环境变量（未知变量 → 跳过该条，不当地址字面量），
+     路径存在即 `installed=true`（`version=null`，`matchedName`=展开后的路径）。
+- **匹配规则**（`DetectRule`，见 `apps/<id>.json`）：
+  - `displayNamePatterns`：对注册表 `DisplayName` 做不区分大小写的**子串**匹配（OR 关系）；
+  - `publisher`：可选，对 `Publisher` 做不区分大小写的子串匹配，填了就必须同时命中（例如 QQ 的
+    「QQ」+「腾讯」避免命中 QQ 音乐）；空数组/缺字段 = 不用注册表匹配；
+  - `exePaths`：见上。
+- 命令实现：`#[tauri::command] async fn detect_installed(ids: Option<Vec<String>>)` 用
+  `tokio::task::spawn_blocking` 包同步扫描（注册表 + 子进程），不阻塞 Tauri 异步运行时。
+- 测试（不联网、不依赖本机装了哪些软件）：`expand_env_with` 环境变量展开、`match_registry` 大小写/
+  publisher 过滤/无 pattern 不命中/优先带版本、`parse_winget_version` 大小写/截断省略号/无版本尾/
+  列全等（`Git.Git` 不命中 `Git.Git.Extras`，Name 列同名不命中）、`split_winget_columns` 单空格名称、
+  `detect_with` 三级优先级与全不命中，共 12 个；另有两个「冒烟」测试会读本机真实数据源（注册表 + winget +
+  路径）：`detect_installed_smoke_real_sources`（34 条结构自洽 + 指定 id + 非法 id 报错）与
+  `registry_coverage_smoke_with_embedded_rules`（打印内置 34 个规则的注册表命中情况，仅人工核对用）。
+- 旧缓存迁移：`catalog::load_app` 读到老版本缓存（缺 `summary`/`recommendation`/`recommendReason`/`detect`）
+  时用内置清单**只补空字段**（`fill_missing_ui_fields`），已有内容不覆盖；等下一次 `refresh_catalog` 拉到
+  远端新文件后自然走缓存新值。
 
 ## 13. 验证记录（本轮，2027-01-01）
 
@@ -308,6 +361,67 @@ src-tauri/
 - 独立 reviewer 子代理审查后按发现补的加固：① 每个 206 分段响应校验 `Content-Range` 起点/总大小（`content_range_matches`，不符就不写，防错位写入）；② 分段模式的低速窗口改为「收到第一个 body 字节后才开始计窗口」，避免慢建连/TTFB 被误判 `low_speed`（和单连接语义对齐）；③ `downloadConnections` 宽容反序列化：字段写坏只回退这个字段默认 16（数字超上限 clamp 32），不再让整份 `settings.json` 回退默认。
 - 未验证 / 已知边界：真实服务器忽略 Range 返回 `200` 的回落路径只有单测（`decide_plan` / `range_status_action`）覆盖，没找到现成的 200-忽略-Range 公网源做 live 验证；真实网络里「段内重试 → 重新切分剩余」也只有单测（调度器单测覆盖覆盖完整性/放弃条件），live 中只观察到了低速切源；不做跨进程断点续传（失败即删 `.part`）；分段路径完成后多一遍顺序读盘算 sha256（见 §9 第 7 条，已知取舍）。
 
+**2027-01-01 补：UI 改版（右侧详情页 + 底部「已勾选」固定区 + `detect_installed` 本机已安装检测）**
+
+- 前端（`src/`，界面说明见 docs/ui.md）：
+  - 新增 `src/detail.ts`：右侧程序详情页。主区域只放普通用户关心的 4 块（这是什么 = `summary`；要不要选 =
+    `recommendation` 徽标 + `recommendReason`；版本/大小/官方来源/安装方式；本机是否已装 + 重装提示 +
+    「重新检测」），所有技术字段（sources、sha256、resolver、silentArgs、mirror.strategy、backup、
+    detect 线索、notes、ambiguities、`resolve_sources` 的候选源）收进默认折叠的
+    `<details id="detail-advanced">`，重渲染时保留展开状态与滚动位置。
+  - `src/main.ts`：左侧列表改为「checkbox = 勾选 / 点整行 = 选中并看详情」（`data-selected` 与
+    `data-active` 两种高亮）；列表项显示「已安装 vX」徽标；底部固定区 `#install-dock` 合并了「待下载 chip」
+    （已勾选未入队）与队列卡片；启动/目录刷新/安装完成后调用 `detect_installed`；「清除已完成」同时取消
+    这些程序的勾选；`resolve_sources` 按 app 缓存（loading/ok/error），失败只在高级面板里显示。
+  - `src/styles.css`：`.content` 改为不整页滚动（应用页：详情可滚动 + 底部固定停靠区；设置页自身滚动），
+    新增详情页/折叠面板/停靠区/待下载 chip/已安装徽标样式与窄视口适配（`max-width: 980px`）。
+  - `src/types.ts`：补 `AppDoc` / `DetectRule` / `DetectResult` / `SourceEntry` 等类型。
+- 后端：
+  - 新增 `src-tauri/src/detect.rs` + Tauri 命令 `detect_installed { ids? }`（见 §12.1）：注册表 Uninstall 键
+    （HKLM/HKCU + WOW6432Node 的 DisplayName/DisplayVersion/Publisher）+ `winget list` 一次跑完解析 +
+    `detect.exePaths` 常见路径（环境变量展开）。判定顺序 registry → winget → path，匹配不到就
+    `installed=false`（不硬凑）。`spawn_blocking` 执行，winget 25s 超时并 `CREATE_NO_WINDOW`。
+  - `catalog.rs`：`AppDoc` 新增 `summary` / `recommendation` / `recommendReason` / `detect`（都有 serde default，
+    旧缓存/旧文件可直接反序列化）；把原来断言「14 个程序」的旧单测改成 34（main 上新增 20 个 app 后它本来
+    就是红的），并新增「每个内置 app 都有非空 summary/recommendReason、合法 recommendation、至少一条检测
+    线索」的完整性单测。`embedded_app_text` 改成 `pub(crate)` 供 detect 的冒烟测试用。
+- `apps/*.json`（34 个，只新增字段、没有删改原有行：`git diff --numstat -- apps` = 34 files, +272 / -0）：
+  每个新增 `summary`（1~3 句人话，不含 winget/CDN/sha256 等术语）、`recommendation`
+  （recommended/optional/caution）、`recommendReason`、`detect { displayNamePatterns, publisher, exePaths }`。
+- 验证：
+  - `npm run build`（`tsc --noEmit && vite build`）：**exit 0**；`dist/index.html` 0.71 KB、
+    `dist/assets/index-*.css` 33.05 KB（gzip 6.49 KB）、`dist/assets/index-*.js` 65.23 KB（gzip 20.41 KB）。
+  - `cargo test`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`）：**86 passed, 0 failed, 7 ignored**（exit 0）。
+    相比上轮（70 passed / 1 failed）：把断言「14 个 app」的旧单测改成 34（main 上本来就红），新增 15 个 ——
+    detect 单测 12 个（环境变量展开、注册表子串/publisher 过滤/优先带版本/无 pattern 不命中、
+    winget 输出解析含大小写/截断省略号/无版本尾/列全等不误命中 `Git.Git.Extras` 与 Name 列、
+    `split_winget_columns`、三级优先级、未知环境变量跳过）+ 真实数据源冒烟 2 个
+    （`detect_installed_smoke_real_sources`：34 条结构自洽/指定 id/非法 id 报错；
+    `registry_coverage_smoke_with_embedded_rules`：打印内置 34 条规则在本机注册表的命中情况）+
+    catalog 2 个（字段完整性、`fill_missing_ui_fields` 只补空不覆盖）。
+  - 真实机器实测（本机，2027-01-01）：`detect_installed` 真实注册表 + `winget list` 命中 24 个已安装 app
+    （win32 本机 `winget list` 单跑约 12s）；改用内置 34 条 detect 规则直接匹配本机注册表时 **33/34 命中**
+    （唯一未命中 `dragonkms`，本机确实没装；修规则前 qq 因 Publisher 是中文「腾讯科技…」、opencode 因
+    Publisher 是「OpenCode」而非「Anomaly」未命中，已改正）。
+  - `npm run tauri build`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`）：**exit 0**，产物
+    `F:\freshpc-core2-target\release\freshpc.exe`，**3,764,736 字节（3.59 MB）**（上轮 3,623,424 → +141,312
+    字节，+3.9%；无新增依赖，Cargo.toml / Cargo.lock 未改）。
+  - UI 实机验证（浏览器 + mock 后端，harness 在仓库外 `%TEMP%\freshpc-ui2-harness`）：深色 + 浅色截图检查
+    了列表徽标、点行/点 checkbox 分离、Steam/DragonKMS 详情、高级折叠面板（8 个分段 + 4 个候选源）、
+    待下载 chip、下载进度/安装中/完成/手动安装卡片、失败重试、清除已完成、设置页可滚动。详见 docs/ui.md §9。
+  - 独立 reviewer 子代理审查后按发现修的：① `run_winget_list` 改 stdout 重定向临时文件 + 超时 kill（不再用
+    reader 线程 join，避免孙进程握管道导致永久卡死），超时/被杀一律返回 None 不用半张表；② winget 匹配改为
+    「按 2+ 空格切列 + Id 列全等/截断前缀」，避免 `Git.Git` 误命中 `Git.Git.Extras`，也去掉 lower() 偏移切片
+    的潜在 panic；③ winget 输出 5 分钟会话缓存（子集刷新不重跑 12s 的 winget list；全量检测/重新检测仍强制
+    刷新）；④ `QueueController.start` 先把这批条目 reset 成 queued 再 `onItemsChange`，修「同一 app 不清完成
+    直接重装 → 完成后不再自动重检」；⑤ `load_app` 对旧缓存按字段补齐 `summary/recommendation/detect`；
+    ⑥ `reloadCatalog` 时清理不在目录里的 `detectMap`/详情缓存；⑦ 待下载 chip 加 `role=button/tabindex/keydown`、
+    `renderSidebar` 重建后恢复焦点；⑧ 文档耗时/措辞与实际一致。
+- 未验证 / 已知限制：真实 exe 的端到端点击（`npm run tauri build` 产物只做编译验证，未在窗口里手点）；
+  `get_app`/`resolve_sources` 在真实前端的表现依赖既有后端命令；winget 在慢机器上检测耗时较长（后台跑、
+  有 loading）；`detect` 子串匹配在极端机器上可能误报（已配 publisher 过滤）；子集检测失败只 toast，
+  旧徽标保留到下一次全量检测/重新检测。
+
 ## 14. 已知 TODO / 留给下一轮
 
 - ~~`resolver` 的 `vendor_api` / `scrape_page` / `winget_manifest`~~（已完成，见 §7）。剩余：
@@ -320,7 +434,10 @@ src-tauri/
 - 体积：3.39MB（上轮 3.25MB；略超 1–3MB 目标），主要来自 reqwest + 原生 TLS 栈 + Tauri runtime，本轮 `scrape_page` 的 `regex-lite` + 新逻辑约 +0.14MB；进一步压缩可考虑换更小的 HTTP 实现（WinHTTP/windows-sys）。
 - zip 安装器（dragonkms）与未知静默参数安装器（huorong / opencode）的人工流程（UI 提示 + 打开文件位置）。
 - 安装器静默参数逐个实测（docs/apps.md §4）。
-- 前端 UI（Fluent 观感）——另一个 worker。
+- ~~前端 UI（Fluent 观感）~~（已完成：详情页 + 底部已勾选固定区 + 已安装检测，见 docs/ui.md / 本轮记录）。
+- 本机已安装检测的后续：`winget list` 在部分机器上较慢（本机 12–35s），可考虑缓存到会话级或优先只用
+  注册表 + 路径；`detect` 规则目前手写，后续可抽 winget manifest 的 DisplayName 自动补全；
+  `detect_installed` 目前只做「是否已装 + 版本」，不做「是否有更新版本」比较。
 - GitHub Actions CI（另一个 worker）。
 - 镜像健康探测 / `lastProbe` 回写（mirrors.json 里预留字段）。
 - Win10 缺 WebView2 的提示/处理。

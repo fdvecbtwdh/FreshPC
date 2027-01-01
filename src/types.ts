@@ -28,6 +28,88 @@ export interface CatalogList {
   missing: string[];
 }
 
+export interface DetectRule {
+  displayNamePatterns: string[];
+  publisher: string | null;
+  exePaths: string[];
+}
+
+export interface SourceEntry {
+  id: string;
+  kind: string;
+  url: string | null;
+  template: string | null;
+  versioned: boolean;
+  sha256: string | null;
+  sizeBytes: number | null;
+  priority: number;
+  enabled: boolean;
+}
+
+export interface ResolverInfo {
+  kind: string;
+  url?: string | null;
+  assetPattern?: string | null;
+  finalUrl?: string | null;
+  jsonField?: string | null;
+  versionField?: string | null;
+  match?: string | null;
+  wingetId?: string | null;
+}
+
+/** `get_app` 返回的 AppDoc（apps/<id>.json 原结构）。 */
+export interface AppDoc {
+  id: string;
+  name: string;
+  nameZh: string;
+  userInput: string;
+  vendor: string;
+  officialSite: string;
+  downloadPage: string;
+  wingetId: string | null;
+  msstoreId: string | null;
+  localVersion: string | null;
+  installer: {
+    type: string;
+    silentArgs: string | null;
+    silentArgsVerified: boolean;
+  };
+  latest: {
+    observedVersion: string | null;
+    observedAt: string | null;
+    rollingUrl: boolean;
+    howToResolve: string;
+    resolver: ResolverInfo;
+  };
+  mirror: {
+    strategy: string;
+    ghProxyApplicable: boolean;
+    note: string;
+  };
+  sources: SourceEntry[];
+  backup: {
+    required: boolean;
+    why: string;
+    targets: string[];
+  };
+  summary?: string;
+  recommendation?: string;
+  recommendReason?: string;
+  detect?: DetectRule | null;
+  notes: string;
+  ambiguities: string[];
+}
+
+/** `detect_installed` 返回的单条检测结果。 */
+export interface DetectResult {
+  appId: string;
+  installed: boolean;
+  version: string | null;
+  matchedName: string | null;
+  /** `registry` | `winget` | `path` | `none` */
+  method: string;
+}
+
 export interface FailedApp {
   id: string;
   error: string;
