@@ -1,0 +1,18 @@
+# build outputs
+build/
+out/
+dist/
+bin/
+obj/
+*.pdb
+*.log
+
+# local scratch
+tmp/
+scratch/
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
