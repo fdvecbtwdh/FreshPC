@@ -1,10 +1,43 @@
 # FreshPC
 
-Windows 新电脑「快速装机」工具：把常用软件一次性装好。**单文件便携 exe，双击即用**，界面做 Fluent 观感。
+Windows 新电脑「快速装机」工具：勾几个常用软件，一次性装好。**单文件便携 exe，双击即用**，界面走 Windows 11「设置」的 Fluent 观感。
 
-状态：**开发中** —— Tauri 2 项目骨架 + Rust 后端核心（列表/镜像/解析/测速/下载/安装/设置/自身更新检查）已完成，前端 UI 与 CI 下一步。接口与数据目录见 [docs/dev.md](docs/dev.md)。
+**最新版**：[Releases](https://github.com/fdvecbtwdh/FreshPC/releases/latest) —— 当前 **v0.1.0.5**（`FreshPC.exe` ≈ 3.4 MB；Windows 10/11 x64；Win11 自带 WebView2）
 
-## 构建与运行
+状态：**可用（v0.1 系列）** —— 清单 / 镜像 / 测速 / 下载 / 静默安装 / 自更新 / UI / CI 都已落地。
+
+## 它做什么
+
+- 左侧列表勾选要装的程序（内置 14 个：Radmin VPN、火绒安全软件、Steam、OpenCode、Clash Party、向日葵远程控制、PDFgear、DragonKMS 神龙版、Mister Download Manager (MDM)、DeepSeek Harness (DSH)、NVIDIA App、Epic Games Launcher、AudioRelay、PotPlayer）。
+- 点「安装所选」：每个程序依次**解析官方最新下载地址 → 测速选源 → 下载（sha256 校验）→ 静默安装**，进度/速度/当前源实时显示，失败标红可重试。
+- **下载源**：官方直链优先；慢（< 100 KB/s，连续 2 个 3 秒窗口）或失败就自动切下一个候选源（镜像 / 备用 CDN）；设置里可以手动指定某个程序的下载源（`settings.pinnedSources`）。
+- **设置页**：启动时自动更新列表开关、每程序下载源、镜像列表与「刷新列表 / 刷新镜像」、关于（自身更新）。
+- **自身更新**：读本仓库 `releases/latest`，有新版会提示；下载走直连 + 前缀镜像回退，替换自身并重启（`apply_self_update`，helper 进程方式：等旧进程退出 → 覆盖 → 重启，失败回滚）。
+- 运行期数据都在 `%APPDATA%\FreshPC\`：`settings.json`、`mirrors.json`、`catalog\`（列表缓存）、`cache\downloads\`、`cache\updates\`。
+
+## 列表数据：一程序一文件
+
+- `apps/index.json`：索引（id / 标准名 / 用户原话 / 文件 / wingetId / 镜像策略）。
+- `apps/<id>.json`：该程序**所有下载途径**都写在这一个文件里（官方直链或接口、resolver、sha256、静默参数、镜像策略、备份说明）。
+- **加程序 = 加一个 `apps/<id>.json` + 索引加一行**，不动别的程序（字段说明见 [docs/apps.md](docs/apps.md) §6）。
+- 每次启动从仓库 `main` 拉一次列表（raw → jsDelivr → gh-proxy 回退），**失败保留本地缓存**；设置里可关掉「启动时自动更新列表」。
+
+## 下载源 · 镜像 · 备份
+
+- `mirrors.json`：`prefix_mirrors`（gh-proxy 前缀镜像）、`raw_cdns`（jsDelivr 等，只镜像仓库小文件）、`gitlab`（预留）。
+- 测速：Range 256 KB（只认 206）、3 秒窗口、<100 KB/s 连续 2 次 → 切下一个源。
+- **镜像 vs 自建备份**（每程序的 `mirror.strategy`）：
+  - `upstream_mirror` —— 上游在 GitHub Releases、镜像可直接代理 → **不备份**，走镜像（OpenCode、Clash Party、MDM）。
+  - `official_direct` —— 厂商 CDN 直链，前缀镜像代理不到 → 不强制备份。
+  - `own_backup_required` —— 拿不到可镜像直链（只有网盘）→ 必须自建备份：目前只有 **DragonKMS**（GitHub Release 预发布 tag `backup-dragonkms-26.11.16`，不参与 latest）。
+
+## CI 与发布
+
+- GitHub Actions（`.github/workflows/build-release.yml`）：**每次 push 到 main** → windows-latest 构建 `npm run tauri build` → 发布 Release `v<版本>.<GITHUB_RUN_NUMBER>`（现为 `v0.1.0.N`），资产 `FreshPC.exe`、`FreshPC.exe.sha256`、`latest.json`，`--latest`、幂等。
+- 版本号：CI 把 `0.1.0.<run>` 通过 `FRESHPC_BUILD_VERSION` 注入构建，exe 自报版本 = tag（`check_self_update` 不再「永远有新版」）。
+- 说明见 [docs/ci.md](docs/ci.md)。
+
+## 构建
 
 ```sh
 npm install
@@ -13,65 +46,31 @@ npm run tauri dev       # 开发模式
 cd src-tauri && cargo test   # 单元测试（不联网）
 ```
 
-- 前置：Node 20+、Rust stable（MSVC 工具链）+ Visual Studio Build Tools（VC + Windows SDK）；全新机器折腾 Rust 的步骤见 [docs/dev.md](docs/dev.md) §1。
-- **产物**：`src-tauri/target/release/freshpc.exe`（3,411,968 字节 ≈ 3.25 MB；`bundle.active=false`，只出 exe 不出安装器，本轮实测 `npm run tauri build` 退出码 0）。
-- 运行期数据都在 `%APPDATA%\FreshPC\`（设置、列表缓存、下载缓存），详见 [docs/dev.md](docs/dev.md) §3。
+- 前置：Node 20+、Rust stable（MSVC 工具链）+ Visual Studio Build Tools（VC + Windows SDK）；见 [docs/dev.md](docs/dev.md) §1。
+- 产物体积实测：v0.1.0.5 的 `FreshPC.exe` = 3,584,000 字节（≈ 3.42 MB）。
+- `bundle.active=false`：只出 exe，不生成 NSIS/MSI 安装器。
 
-## 目标（需求）
+## 设计约束
 
-- 给刚到货、什么都没装的新 Windows 电脑快速安装一组常用软件。
-- **体积小**：单个便携 exe（不内嵌安装包，运行时下载），方便拷到新电脑。
-- UI 像 Windows 原生设置（Fluent 观感）。
-- 每个软件都有：
-  - **官方最新版直链**（官方发新版本也能下到最新版）
-  - **兜底源**：需要时用本仓库 GitHub Release 备份 / GitLab 备份兜底
-  - **多镜像源**（参考 SteamLAN 的做法：gh-proxy 前缀镜像 / GitLab Generic Registry / jsDelivr …）
-  - **测速自动切换**：源速度过低（< 100 KB/s）时自动切到下一个源
-  - **设置里手动选具体的某个源**
-
-## 设计约束（主人已定）
-
-### 技术栈：Tauri 2，产物必须是单文件 exe
-
-- **Tauri 2**（Windows 10/11）：前端内嵌进 exe，产物 1–3 MB；Win11 自带 WebView2（Win10 若缺 WebView2 需处理，见表里备注/后续调研）。
-- 程序本身必须是**单文件（便携 exe，双击即用）**：不依赖安装器、不写注册表安装项、解压即跑。
-- 依据：[docs/research-ui.md](docs/research-ui.md)（Tauri 2 1.07/3.03 MB 实测 vs WinUI 3 36–77 MB）。
-
-### 数据：一个程序一个配置文件 + 索引
-
-- `apps/index.json`：索引（全部程序一行一个，含 id / 标准名 / 用户原话 / 文件路径 / wingetId / 镜像策略）。
-- `apps/<id>.json`：该程序**所有下载途径**（官方直链、官方接口、镜像可代理性、我们自己的备份、校验值、静默参数…）都写在这一个文件里。
-- **以后加程序 = 加一个文件 + 索引加一行**，不动别的程序。
-- 结构说明见 [docs/apps.md](docs/apps.md) §6。
-
-### 列表更新：每次打开软件拉一次
-
-- 程序**每次启动时**从仓库 `main` 拉一次列表（`apps/index.json` 及被引用文件）做热更新。
-- **拉取失败就保留本地缓存**（离线也能用旧列表）。
-- 用户可以在设置里**关掉「启动时更新列表」**，继续用旧列表。
-
-### 镜像 vs 自建备份（新规则）
-
-- 如果某个程序上游**本身有仓库（如 GitHub Releases）且镜像站能直接访问到**（gh-proxy 前缀镜像 / GitLab 镜像）→ **不再下载备份到我们仓库**，直接用镜像指向上游即可。
-- 只有**拿不到可镜像官方直链**的（例如 DragonKMS 只有网盘链接）才需要我们自己的仓库/GitLab 备份。
-- 每个程序在 `apps/<id>.json` 里标 `mirror.strategy`：`upstream_mirror`（上游可镜像，走镜像）/ `official_direct`（官方直链、镜像站代理不到，可选自建备份）/ `own_backup_required`（必须自建备份）。
-
-### 程序自身也要自动更新（我们的 Release + CI）
-
-- 检查**我们自己的** GitHub Release（`fdvecbtwdh/FreshPC` 的 `releases/latest`）有没有新版本，入口放在设置/关于页或右上角。
-- 有新版就下载并替换自身；下载同样走多镜像回退（避免 GitHub 访问不了）。
-- 新的单文件 exe 作为我们仓库 GitHub Release 的资产发布。
-- 仓库配置 **GitHub Actions CI**：每次 push 到 `main` 自动构建并发布新的 Release（版本号 / 标签方案待定，可参考 SteamLAN 的 `latest.json` 做法）。
+- **技术栈 Tauri 2，产物单文件 exe**：前端内嵌、Win11 自带 WebView2（依据：[docs/research-ui.md](docs/research-ui.md)）。
+- **UI**：Fluent / Windows 11「设置」观感（CSS 自绘，非 WinUI 原生控件）—— 见 [docs/ui.md](docs/ui.md)。
+- **列表热更新**、**镜像回退 + 测速切换**、**手动选源**、**自更新走我们自己的 Release** —— 见上文。
 
 ## 文档
 
-- [开发文档](docs/dev.md) —— Tauri 2 骨架、构建产物路径、数据目录、`mirrors.json` 结构、Tauri 命令与事件清单、TODO
-- [UI 技术栈调研](docs/research-ui.md) —— Magpie 实际用的是 WinUI 2.8 + XAML Islands；WinUI 3 体积大；Tauri 2 / Avalonia / WPF 对比与推荐
-- [下载源与镜像 / 测速调研](docs/research-sources.md) —— 官方最新直链、GitHub Release 备份限制、gh-proxy / GitLab 镜像现状、Range 测速与回退、配置结构
-- [装机软件清单（标准化名 + 官方下载源）](docs/apps.md) —— 14 个软件的官方名、官网、官方最新直链或获取方式、winget ID、安装器/静默参数、镜像与备份归属；数据在 `apps/`
+- [开发文档](docs/dev.md) —— 构建、数据目录、mirrors.json、Tauri 命令与事件、下载/安装/自更新实现、TODO
+- [前端 UI](docs/ui.md) —— 界面结构、安装队列、设置页
+- [CI / 发布](docs/ci.md) —— workflow、版本与资产方案
+- [装机软件清单（标准化名 + 官方下载源）](docs/apps.md) —— 14 个软件的官方名、官网、直链或获取方式、winget ID、安装器/静默参数、镜像与备份归属；数据在 `apps/`
+- [UI 技术栈调研](docs/research-ui.md) · [下载源与镜像 / 测速调研](docs/research-sources.md)
 
-## 待定
+## 已知限制 / 待办
 
-- 程序自身更新的版本号 / 标签方案（参考 SteamLAN `latest.json`）
-- 静默安装参数逐个实测（清单里标「推断」的）
-- Epic 新旧启动器取舍、DragonKMS 的备份与合规提示如何落地
+- 静默安装参数多数是按安装器类型推断的（Inno `/VERYSILENT…`、NSIS `/S`、MSI `/qn`），**尚未逐个实测**。
+- Win10 缺 WebView2 时的提示 / 处理未做。
+- DragonKMS 的压缩包里带 `RunMe.cmd` + `Remove_Defender` 脚本（会禁用/删 Defender 与安全中心）：**FreshPC 只能提取主 exe，绝不能自动执行这些脚本**；KMS 还有许可风险，UI 应标风险并默认不勾。
+- DragonKMS 的 GitLab 备份未上传；夸克 / 百度链接未实测。
+- UI 的「下载更新」目前只下到缓存目录，还没接上 `apply_self_update`（后端已实现）。
+- 多线程下载引擎：进行中（aria2 风格分段多连接，Rust 内置，不引外部二进制）。
+- Epic 有 Legacy 与新版 Preview 启动器之分，清单暂收 Legacy。
+- 部分直链（NVIDIA App 等）在特定网络下 403，未拿到字节/sha256。
