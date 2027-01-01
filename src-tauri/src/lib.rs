@@ -107,6 +107,21 @@ async fn download_self_update(
     selfupdate::download_self_update(&app, asset.as_deref()).await
 }
 
+/// 替换自身 + 重启：默认用 `%APPDATA%\FreshPC\cache\updates\` 下最新的 exe，或显式传 `filePath`
+/// （即 `download_self_update` 返回的 filePath）。命令返回后约 0.6 秒当前进程退出，由更新助手完成替换。
+#[tauri::command]
+fn apply_self_update(
+    app: tauri::AppHandle,
+    file_path: Option<String>,
+) -> Result<selfupdate::ApplySelfUpdateResult, String> {
+    selfupdate::apply_self_update(&app, file_path.as_deref())
+}
+
+/// 更新助手入口：main() 在启动 Tauri 前调用；带 `--freshpc-apply-update` 参数时返回退出码。
+pub fn maybe_run_self_update_helper() -> Option<i32> {
+    selfupdate::maybe_run_update_helper()
+}
+
 // ---------- 入口 ----------
 
 pub fn run() {
@@ -149,7 +164,8 @@ pub fn run() {
             download_app,
             install_app,
             check_self_update,
-            download_self_update
+            download_self_update,
+            apply_self_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running FreshPC");
@@ -229,6 +245,43 @@ mod live_tests {
         // 只有带 sha256 的源（official-akamai）才会 verified=Some(true)；其它源无期望值 → None
         assert_ne!(r.verified, Some(false), "sha256 校验不应失败");
         assert!(std::path::Path::new(&r.file_path).exists());
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn live_resolve_vendor_scrape_winget() {
+        for id in [
+            "sunlogin",
+            "radmin-vpn",
+            "pdfgear",
+            "audiorelay",
+            "nvidia-app",
+            "epic-games",
+        ] {
+            let resolved = crate::resolver::resolve_sources(id)
+                .await
+                .unwrap_or_else(|e| panic!("resolve {} 失败: {}", id, e));
+            println!(
+                "\n{}: kind={} version={:?} supported={} note={:?} candidates={}",
+                id,
+                resolved.resolver_kind,
+                resolved.version,
+                resolved.supported,
+                resolved.note,
+                resolved.candidates.len()
+            );
+            for c in resolved.candidates.iter().take(4) {
+                println!("   #{} {} [{}] {}", c.priority, c.id, c.kind, c.url);
+            }
+            assert!(resolved.supported, "{}", id);
+            assert!(!resolved.candidates.is_empty(), "{}", id);
+            assert!(
+                resolved.candidates.iter().all(|c| !c.url.contains('{')),
+                "{} 候选里不应该有未填充占位符",
+                id
+            );
+            assert!(resolved.version.is_some(), "{} 应带版本号", id);
+        }
     }
 
     #[tokio::test]
