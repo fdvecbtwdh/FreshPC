@@ -1,0 +1,138 @@
+{
+  "id": "tubatools",
+  "name": "Tuba Toolbox",
+  "nameZh": "图吧工具箱",
+  "userInput": "图吧工具箱",
+  "vendor": "Sunlight Studio（图拉丁吧 / 图拉丁Club）",
+  "officialSite": "https://www.tbtool.cn/",
+  "downloadPage": "https://www.tbtool.cn/download/",
+  "wingetId": null,
+  "msstoreId": null,
+  "localVersion": "2025.07",
+  "installer": {
+    "type": "exe",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2027.01",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网下载页没有任何直链：页面「立即下载」按钮本身就是小飞机网盘分享链接，其余是 123云盘 / 百度网盘 / 天翼云盘 / 腾讯微云 / 蓝奏云（分主安装包、传统版、绿色版 7z 三组，有提取码）。页面写着「最新版本：2027.01、发布日期 2027年1月、文件哈希 sha256 6733F8E8992E647B16102A20CFD809476A73F28784E768BA8B43DAED621B8138」。只能人工下载 → 上传我们自己的备份 → 固定 sha256。",
+    "resolver": {
+      "kind": "manual",
+      "url": "https://www.tbtool.cn/download/"
+    }
+  },
+  "mirror": {
+    "strategy": "own_backup_required",
+    "ghProxyApplicable": false,
+    "note": "官网只给网盘（小飞机/123云盘/百度/天翼/微云/蓝奏），没有可镜像的直链，任何镜像站都代理不了 → 必须人工下载后放我们自己的 GitHub Release / GitLab 并固定 sha256。目前尚未做自建备份（本轮只核实来源）。"
+  },
+  "sources": [
+    {
+      "id": "netdisk-feijipan",
+      "kind": "manual_netdisk",
+      "url": "https://share.feijipan.com/s/HCi1J97i",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "note": "官网下载页「立即下载」按钮指向的小飞机网盘分享链接（不限速、无需登录）；页面标版本 2027.01、sha256 6733F8E8992E647B16102A20CFD809476A73F28784E768BA8B43DAED621B8138",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "分享页 200（2769 字节 HTML），未真正下载文件" }
+    },
+    {
+      "id": "netdisk-123pan",
+      "kind": "manual_netdisk",
+      "url": "https://1812063199.share.123pan.cn/123pan/ZF4rVv-xIw1A",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": true,
+      "note": "123云盘（主安装包分组，不限速需登录）"
+    },
+    {
+      "id": "netdisk-123pan-trad",
+      "kind": "manual_netdisk",
+      "url": "https://1812063199.share.123pan.cn/123pan/ZF4rVv-SByAA",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": true,
+      "note": "123云盘（传统版分组）"
+    },
+    {
+      "id": "netdisk-baidu-main",
+      "kind": "manual_netdisk",
+      "url": "https://pan.baidu.com/s/159v1L86P3ss7EE7tubAbXw?pwd=8888",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 4,
+      "enabled": true,
+      "note": "百度网盘（主安装包，提取码 8888）"
+    },
+    {
+      "id": "netdisk-baidu-green",
+      "kind": "manual_netdisk",
+      "url": "https://pan.baidu.com/s/1mu_Km75qO7-PnvmzGPdsfg?pwd=krbf",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 5,
+      "enabled": false,
+      "note": "百度网盘（绿色版 7z 压缩包，提取码 krbf）"
+    },
+    {
+      "id": "netdisk-tianyi",
+      "kind": "manual_netdisk",
+      "url": "https://cloud.189.cn/web/share?code=biM3MzIjuMz2",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 6,
+      "enabled": false,
+      "note": "天翼云盘（主安装包，提取码 ztb6）"
+    },
+    {
+      "id": "netdisk-weiyun",
+      "kind": "manual_netdisk",
+      "url": "https://share.weiyun.com/iJVzntYq",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 7,
+      "enabled": false,
+      "note": "腾讯微云（主安装包）"
+    },
+    {
+      "id": "netdisk-lanzou-old",
+      "kind": "manual_netdisk",
+      "url": "https://wwrf.lanzout.com/iKzmy286czhg",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 8,
+      "enabled": false,
+      "note": "蓝奏云（官网下载页「历史版本」入口）"
+    }
+  ],
+  "backup": {
+    "required": true,
+    "why": "官网只有网盘、没有直链（连「立即下载」都是小飞机网盘分享），必须人工下载后放进我们自己的 GitHub Release / GitLab 备份并固定 sha256；每次升版都要人工重做。本轮尚未上传备份。",
+    "targets": ["own_github_backup", "own_gitlab"]
+  },
+  "notes": "本机图吧工具箱 2025.07（C:\\图吧工具箱\\图吧工具箱202507，注册表 Publisher=Sunlight Studio）。官网唯一域名是 www.tbtool.cn（页面写明：官网曾被必应屏蔽，搜到的多为仿站/带木马；官方声明从不提供夸克网盘、迅雷网盘链接）。官网下载页当前标 2027.01（本机 2025.07 落后较多）。绿色版是 7z 压缩包；主安装包是 exe（自解压安装器）。",
+  "ambiguities": ["winget 里的 luolangaga.tubatools（商品名「图吧工具箱winui3」，2.0.1）是第三方用 WinUI 3 重构的版本，不是原作者（Sunlight Studio）的作品；清单不收它。", "官网只给网盘（+ 建议人工备份）；页面公布的 sha256 是整包哈希，本轮没下载核对。", "官网页把版本写成日期式（2027.01），本机是 2025.07；安装包静默参数未知。"]
+}

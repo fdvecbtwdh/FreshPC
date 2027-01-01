@@ -1,0 +1,68 @@
+{
+  "id": "git",
+  "name": "Git",
+  "nameZh": "Git",
+  "userInput": "Git",
+  "vendor": "The Git Development Community (Git for Windows)",
+  "officialSite": "https://gitforwindows.org/",
+  "downloadPage": "https://gitforwindows.org/",
+  "wingetId": "Git.Git",
+  "msstoreId": null,
+  "localVersion": "2.55.0.3",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2.56.1.2",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本，release tag 也带版本：tag = v{CORE}.windows.{BUILD}（当前 v2.56.1.windows.2），资产 Git-{CORE}.{BUILD}-64-bit.exe（Git-2.56.1.2-64-bit.exe）。取最新：GitHub API repos/git-for-windows/git/releases/latest → tag_name + assets。gitforwindows.org 的下载按钮就是该 release。没有不带版本号的滚动物。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/git-for-windows/git/releases/latest",
+      "assetPattern": "Git-{VERSION}-64-bit.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方安装包全部在 GitHub Releases（git-for-windows/git），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+      "template": "https://github.com/git-for-windows/git/releases/download/{TAG}/Git-{VERSION}-64-bit.exe",
+      "versioned": true,
+      "sha256": "4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f",
+      "sizeBytes": 75244576,
+      "priority": 1,
+      "enabled": true,
+      "note": "TAG=v2.56.1.windows.2，VERSION=2.56.1.2（tag 去掉 v + '.windows.' → 点连接）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，75244576 字节；sha256 来自 GitHub API digest，与 winget manifest Git.Git 2.56.1.2 一致" }
+    },
+    {
+      "id": "github-portable",
+      "kind": "github_release",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+      "template": "https://github.com/git-for-windows/git/releases/download/{TAG}/PortableGit-{VERSION}-64-bit.7z.exe",
+      "versioned": true,
+      "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391",
+      "sizeBytes": 69576064,
+      "priority": 2,
+      "enabled": false,
+      "note": "便携版（自解压 7z），不需要安装",
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "在 v2.56.1.windows.2 release 资产列表里，size 69576064，未单独下载" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 Git 2.55.0.3（C:\\Program Files\\Git）。winget Git.Git 的 installer 是 inno，manifest 写 Silent: /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART。同一 release 还有 arm64 安装包、MinGit zip、PortableGit。",
+  "ambiguities": ["Git 版本号分两套：Git 本体 2.56.1，Windows 构建 2.56.1.2（release tag 是 v2.56.1.windows.2），安装包文件名用后者。", "官网以 Git for Windows 项目页（gitforwindows.org）与 GitHub release 为准；git-scm.com 本机未单独核实。"]
+}

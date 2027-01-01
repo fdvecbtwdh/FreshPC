@@ -1,0 +1,80 @@
+{
+  "id": "7zip",
+  "name": "7-Zip",
+  "nameZh": "7-Zip",
+  "userInput": "7-Zip",
+  "vendor": "Igor Pavlov",
+  "officialSite": "https://www.7-zip.org/",
+  "downloadPage": "https://www.7-zip.org/download.html",
+  "wingetId": "7zip.7zip",
+  "msstoreId": null,
+  "localVersion": "26.02",
+  "installer": {
+    "type": "wix",
+    "silentArgs": "msiexec /i 7z<ver>-x64.msi /qn /norestart",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "26.07",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官方下载页 https://www.7-zip.org/download.html 直接写着当前版本（7-Zip 26.07 (2026-12-29)），页面上所有安装包链接都指向官方 GitHub Releases（github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.msi 等；资产名把版本点号去掉：26.07 → 2607）。取最新两条路：① 抓下载页 HTML 匹配 7z(\\d{4})-x64\\.msi；② GitHub API repos/ip7z/7zip/releases/latest 取 tag + 资产名。没有不带版本号的滚动文件名。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://www.7-zip.org/download.html",
+      "match": "7z(\\d{4})-x64\\.msi"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方下载页（7-zip.org）上的安装包链接实测 302 到 GitHub Releases 资产（ip7z/7zip），属官方上游，gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-msi-x64",
+      "kind": "github_release",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.msi",
+      "template": "https://github.com/ip7z/7zip/releases/download/{VERSION}/7z{ASSET_VERSION}-x64.msi",
+      "versioned": true,
+      "sha256": "0b3eed0aafd44d1a22052d84f487ab563fc05ba46260c3181436f2b9f4c3b82b",
+      "sizeBytes": 2006528,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，2006528 字节；sha256 来自 GitHub API release digest，与 winget manifest 7zip.7zip 26.07 一致" }
+    },
+    {
+      "id": "github-exe-x64",
+      "kind": "github_release",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.exe",
+      "template": "https://github.com/ip7z/7zip/releases/download/{VERSION}/7z{ASSET_VERSION}-x64.exe",
+      "versioned": true,
+      "sha256": "8e060d5a418d7f546bfe731676c8eccf7955f529f17b15a33bf4059200c37e49",
+      "sizeBytes": 1662272,
+      "priority": 2,
+      "enabled": false,
+      "note": "7-Zip 自带 exe 安装器，winget manifest 给的静默参数是 /S；不用 msi 时可切这个源",
+      "verified": { "at": "2027-01-01", "method": "GET（7-zip.org 302 链）", "status": 200, "note": "https://www.7-zip.org/a/7z2607-x64.exe → 302 github.com → 302 release-assets → 200，1662272 字节" }
+    },
+    {
+      "id": "official-site-entry",
+      "kind": "official",
+      "url": "https://www.7-zip.org/a/7z2607-x64.exe",
+      "template": "https://www.7-zip.org/a/7z{ASSET_VERSION}-x64.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 1662272,
+      "priority": 3,
+      "enabled": false,
+      "note": "7-Zip 官网自己的 /a/ 入口（302 到 GitHub 资产）；抓下载页就能拿到这个版本化 URL",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 302, "note": "302 Location: https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.exe" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游是官方 GitHub Releases（ip7z/7zip，7-zip.org 直接链过去），gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机已装 7-Zip 26.02 (x64)（C:\\Program Files\\7-Zip）。同一 release 里还有 32 位 7z2607.msi/.exe、arm64、7z2607-extra.7z 等；winget manifest 同时列了 exe 与 msi 两种安装器。",
+  "ambiguities": ["主源用 .msi（winget 也是 msi + wix）；7-Zip 传统的 .exe 安装器（/S）作为备选源。", "7-Zip 版本号是两段式「年.月」（26.07），资产名把点去掉（7z2607）。"]
+}

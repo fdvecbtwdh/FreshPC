@@ -1,0 +1,81 @@
+{
+  "id": "vscode",
+  "name": "Visual Studio Code",
+  "nameZh": "Visual Studio Code",
+  "userInput": "Visual Studio Code",
+  "vendor": "Microsoft Corporation",
+  "officialSite": "https://code.visualstudio.com/",
+  "downloadPage": "https://code.visualstudio.com/Download",
+  "wingetId": "Microsoft.VisualStudioCode",
+  "msstoreId": null,
+  "localVersion": "1.129.1",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /MERGETASKS=!runcode",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "1.151.1",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官方更新接口是滚动入口：GET https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user → 302 到 vscode.download.prss.microsoft.com/dbazure/download/stable/<commit>/VSCodeUserSetup-x64-1.151.1.exe（用户级安装包，winget 用的就是它）；把 os 换成 win32-x64 就是系统级 VSCodeSetup-x64-1.151.1.exe。等价的还有 https://update.code.visualstudio.com/latest/win32-x64/stable。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user",
+      "match": "VSCodeUserSetup-x64-{VERSION}.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "CDN 是 vscode.download.prss.microsoft.com（微软 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-redirect-user",
+      "kind": "official",
+      "url": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "note": "滚动重定向入口（用户级安装包）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 302, "note": "302 → https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCodeUserSetup-x64-1.151.1.exe（跟随后 200，261851472 字节）" }
+    },
+    {
+      "id": "official-user-setup",
+      "kind": "official",
+      "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCodeUserSetup-x64-1.151.1.exe",
+      "template": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/{COMMIT}/VSCodeUserSetup-x64-{VERSION}.exe",
+      "versioned": true,
+      "sha256": "d83d74ea0a886445c3860b73c7d4ca2ee8c346e89540f0419b4e122f9bb8f4da",
+      "sizeBytes": 261851472,
+      "priority": 2,
+      "enabled": true,
+      "note": "COMMIT 是 302 后的 stable 构建哈希（当前 5333c1dd678257d8b3d71cbd683e0923ad2d3d0d）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "261851472 字节；sha256 来自 winget manifest Microsoft.VisualStudioCode 1.151.1（InstallerUrl 与这里一致）" }
+    },
+    {
+      "id": "official-system-setup",
+      "kind": "official",
+      "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCodeSetup-x64-1.151.1.exe",
+      "template": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/{COMMIT}/VSCodeSetup-x64-{VERSION}.exe",
+      "versioned": true,
+      "sha256": "1b9d5c767e96a95ac0353b98574635d33c7e90a0323e51bd4f896fa3277ac40b",
+      "sizeBytes": 261850496,
+      "priority": 3,
+      "enabled": false,
+      "note": "系统级安装包（update.code.visualstudio.com/latest/win32-x64/stable 302 到这里）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "261850496 字节" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有滚动官方直链（微软 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机 VS Code 1.129.1（装在 D:\\Microsoft VS Code，机器级）。winget 包 Microsoft.VisualStudioCode 在 1.151.1 同时提供 user 作用域（VSCodeUserSetup）与 machine 作用域（VSCodeSetup）以及 arm64 变体。",
+  "ambiguities": ["User 安装包（默认，免管理员，winget 也用它）vs System 安装包，两个官方都提供。", "微软 Docs 的另一种写法 os=win32-x64-user 与 update.code.visualstudio.com/latest/win32-x64/stable 都能拿到，本清单两个入口都实测过。"]
+}

@@ -8,7 +8,7 @@ Windows 新电脑「快速装机」工具：勾几个常用软件，一次性装
 
 ## 它做什么
 
-- 左侧列表勾选要装的程序（内置 14 个：Radmin VPN、火绒安全软件、Steam、OpenCode、Clash Party、向日葵远程控制、PDFgear、DragonKMS 神龙版、Mister Download Manager (MDM)、DeepSeek Harness (DSH)、NVIDIA App、Epic Games Launcher、AudioRelay、PotPlayer）。
+- 左侧列表勾选要装的程序（内置 34 个：Radmin VPN、火绒安全软件、Steam、OpenCode、Clash Party、向日葵远程控制、PDFgear、DragonKMS 神龙版、Mister Download Manager (MDM)、DeepSeek Harness (DSH)、NVIDIA App、Epic Games Launcher、AudioRelay、PotPlayer、7-Zip、Git、Node.js LTS、Python 3.14、Visual Studio Code、OBS Studio、Telegram Desktop、LocalSend、微信、QQ、搜狗输入法、Watt Toolkit（Steam++）、图吧工具箱、百度网盘、夸克、钉钉、腾讯会议、FormatFactory 格式工厂、Obsidian、Bandizip）。
 - 点「安装所选」：每个程序依次**解析官方最新下载地址 → 测速选源 → 下载（sha256 校验）→ 静默安装**，进度/速度/当前源实时显示，失败标红可重试。
 - **下载源**：官方直链优先；慢（< 100 KB/s，连续 2 个 3 秒窗口）或失败就自动切下一个候选源（镜像 / 备用 CDN）；设置里可以手动指定某个程序的下载源（`settings.pinnedSources`）。
 - **设置页**：启动时自动更新列表开关、每程序下载源、镜像列表与「刷新列表 / 刷新镜像」、关于（自身更新）。
@@ -27,9 +27,9 @@ Windows 新电脑「快速装机」工具：勾几个常用软件，一次性装
 - `mirrors.json`：`prefix_mirrors`（gh-proxy 前缀镜像）、`raw_cdns`（jsDelivr 等，只镜像仓库小文件）、`gitlab`（预留）。
 - 测速：Range 256 KB（只认 206）、3 秒窗口、<100 KB/s 连续 2 次 → 切下一个源。
 - **镜像 vs 自建备份**（每程序的 `mirror.strategy`）：
-  - `upstream_mirror` —— 上游在 GitHub Releases、镜像可直接代理 → **不备份**，走镜像（OpenCode、Clash Party、MDM）。
-  - `official_direct` —— 厂商 CDN 直链，前缀镜像代理不到 → 不强制备份。
-  - `own_backup_required` —— 拿不到可镜像直链（只有网盘）→ 必须自建备份：目前只有 **DragonKMS**（GitHub Release 预发布 tag `backup-dragonkms-26.11.16`，不参与 latest）。
+  - `upstream_mirror` —— 上游在 GitHub Releases、镜像可直接代理 → **不备份**，走镜像（OpenCode、Clash Party、MDM、7-Zip、Git、OBS Studio、Telegram Desktop、LocalSend、Watt Toolkit、Obsidian）。
+  - `official_direct` —— 厂商 CDN 直链，前缀镜像代理不到 → 不强制备份（钉钉是例外：官方只发在线下载器，离线兜底要人工备份完整包）。
+  - `own_backup_required` —— 拿不到可镜像直链（只有网盘）→ 必须自建备份：**DragonKMS**（GitHub Release 预发布 tag `backup-dragonkms-26.11.16`，不参与 latest）与 **图吧工具箱**（只有网盘，尚未备份）。
 
 ## CI 与发布
 
@@ -61,7 +61,7 @@ cd src-tauri && cargo test   # 单元测试（不联网）
 - [开发文档](docs/dev.md) —— 构建、数据目录、mirrors.json、Tauri 命令与事件、下载/安装/自更新实现、TODO
 - [前端 UI](docs/ui.md) —— 界面结构、安装队列、设置页
 - [CI / 发布](docs/ci.md) —— workflow、版本与资产方案
-- [装机软件清单（标准化名 + 官方下载源）](docs/apps.md) —— 14 个软件的官方名、官网、直链或获取方式、winget ID、安装器/静默参数、镜像与备份归属；数据在 `apps/`
+- [装机软件清单（标准化名 + 官方下载源）](docs/apps.md) —— 34 个软件的官方名、官网、直链或获取方式、winget ID、安装器/静默参数、镜像与备份归属；数据在 `apps/`
 - [UI 技术栈调研](docs/research-ui.md) · [下载源与镜像 / 测速调研](docs/research-sources.md)
 
 ## 已知限制 / 待办

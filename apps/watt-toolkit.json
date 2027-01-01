@@ -1,0 +1,81 @@
+{
+  "id": "watt-toolkit",
+  "name": "Watt Toolkit (Steam++)",
+  "nameZh": "Watt Toolkit",
+  "userInput": "Watt Toolkit / Steam++",
+  "vendor": "江苏蒸汽凡星科技有限公司 (BeyondDimension)",
+  "officialSite": "https://steampp.net/",
+  "downloadPage": "https://github.com/BeyondDimension/SteamTools/releases/latest",
+  "wingetId": null,
+  "msstoreId": null,
+  "localVersion": "3.1.2025.0",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "3.4.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有 winget 包。GitHub release：tag 是纯版本号（3.4.0，没有 v 前缀），资产 Steam++_v{VERSION}_win_x64_jit.exe（默认取这个）、Steam++_v{VERSION}_win_x64_aot.exe（AOT 版），以及对应的 .7z 便携版。取最新：GitHub API repos/BeyondDimension/SteamTools/releases/latest（当前 3.4.0，2026-12-09）。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/BeyondDimension/SteamTools/releases/latest",
+      "assetPattern": "Steam++_v{VERSION}_win_x64_jit.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方安装包在 GitHub Releases（BeyondDimension/SteamTools），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-jit",
+      "kind": "github_release",
+      "url": "https://github.com/BeyondDimension/SteamTools/releases/download/3.4.0/Steam++_v3.4.0_win_x64_jit.exe",
+      "template": "https://github.com/BeyondDimension/SteamTools/releases/download/{VERSION}/Steam++_v{VERSION}_win_x64_jit.exe",
+      "versioned": true,
+      "sha256": "a5dc8c17ecaf8727c5d27cb38eec98a24ec6e1faef93ce3b430110466dc569ac",
+      "sizeBytes": 78727184,
+      "priority": 1,
+      "enabled": true,
+      "note": "JIT 版安装包（NSIS；下载前 300KB 里有 Nullsoft/NSIS 签名）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，78727184 字节；sha256 来自 GitHub API digest；本地 peek 到 Nullsoft NSIS 签名" }
+    },
+    {
+      "id": "github-aot",
+      "kind": "github_release",
+      "url": "https://github.com/BeyondDimension/SteamTools/releases/download/3.4.0/Steam++_v3.4.0_win_x64_aot.exe",
+      "template": "https://github.com/BeyondDimension/SteamTools/releases/download/{VERSION}/Steam++_v{VERSION}_win_x64_aot.exe",
+      "versioned": true,
+      "sha256": "95bf6effe0a9a2ade6b8e4f1531725a1e9048d9d3605778735f327e54397cb5c",
+      "sizeBytes": 47586280,
+      "priority": 2,
+      "enabled": false,
+      "note": "AOT 版安装包（体积小一半）",
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "在 3.4.0 release 资产列表里，size 47586280，未单独下载" }
+    },
+    {
+      "id": "github-jit-portable",
+      "kind": "github_release",
+      "url": "https://github.com/BeyondDimension/SteamTools/releases/download/3.4.0/Steam++_v3.4.0_win_x64_jit.7z",
+      "template": "https://github.com/BeyondDimension/SteamTools/releases/download/{VERSION}/Steam++_v{VERSION}_win_x64_jit.7z",
+      "versioned": true,
+      "sha256": "00ce47b30e63377aba468e0e5097a826a90c3ebfa01f44081960490c8662bab2",
+      "sizeBytes": 76237366,
+      "priority": 3,
+      "enabled": false,
+      "note": "JIT 便携版 7z",
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "在 3.4.0 release 资产列表里，size 76237366，未单独下载" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 Watt Toolkit 3.1.2025.0（注册表 Uninstall 键名还是 Steam++，Publisher 江苏蒸汽凡星科技有限公司）。winget search Watt Toolkit / Steam++ 都没有包。项目从 Steam++ 改名 Watt Toolkit，仓库仍是 BeyondDimension/SteamTools，资产名仍带 Steam++。",
+  "ambiguities": ["项目改名：Steam++ → Watt Toolkit；仓库 BeyondDimension/SteamTools，资产名仍写 Steam++。", "jit 与 aot 两种发行版：默认取 jit，aot 与便携 7z 作为备选。"]
+}

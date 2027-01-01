@@ -1,0 +1,54 @@
+{
+  "id": "obsidian",
+  "name": "Obsidian",
+  "nameZh": "Obsidian",
+  "userInput": "Obsidian",
+  "vendor": "Dynalist Inc. (Obsidian)",
+  "officialSite": "https://obsidian.md/",
+  "downloadPage": "https://obsidian.md/download",
+  "wingetId": "Obsidian.Obsidian",
+  "msstoreId": null,
+  "localVersion": "1.14.4",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "1.16.2",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本：Obsidian-{VERSION}.exe。取最新：GitHub API repos/obsidianmd/obsidian-releases/releases/latest（当前 v1.16.2，2026-12-22；同一 release 还有 .dmg / .deb / .AppImage / .apk 等）。obsidian.md/download 的按钮指向该 release。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest",
+      "assetPattern": "Obsidian-{VERSION}.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "官方安装包在 GitHub Releases（obsidianmd/obsidian-releases），gh-proxy 前缀镜像可代理 → 不备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.exe",
+      "template": "https://github.com/obsidianmd/obsidian-releases/releases/download/v{VERSION}/Obsidian-{VERSION}.exe",
+      "versioned": true,
+      "sha256": "7091e2cbb364120d9a217a63c9eb95e09998d19cd888d1a5dced8b6f461d7f4c",
+      "sizeBytes": 250394528,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "release-assets.githubusercontent.com，250394528 字节；sha256 来自 GitHub API digest，与 winget manifest Obsidian.Obsidian 1.16.2 一致" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "本机 Obsidian 1.14.4。仓库 obsidianmd/obsidian-releases 只放 release 资产不放源码；winget manifest 的 InstallerUrl 是同一个 GitHub 资产（nullsoft）。",
+  "ambiguities": []
+}

@@ -1,0 +1,68 @@
+{
+  "id": "sogou-ime",
+  "name": "Sogou Input Method",
+  "nameZh": "搜狗输入法",
+  "userInput": "搜狗输入法",
+  "vendor": "北京搜狗科技发展有限公司 (Sogou)",
+  "officialSite": "https://shurufa.sogou.com/",
+  "downloadPage": "https://shurufa.sogou.com/",
+  "wingetId": "Sogou.SogouInput",
+  "msstoreId": null,
+  "localVersion": "16.11.0.7076",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "16.12.0.7354",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网首页（pinyin.sogou.com 302 到 shurufa.sogou.com）HTML 里直接给出版本化直链 http://ime.gtimg.com/pc/pinyin_guanwang_16.12.0.7354.exe（http/https 都 200，255,159,240 字节）。winget manifest Sogou.SogouInput 用的是另一个官方包 https://ime.gtimg.com/pc/build/_sogou_pinyin_16.12.0.7354_0.exe（255,130,120 字节）。两个都没有滚动文件名。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://shurufa.sogou.com/",
+      "match": "pinyin_guanwang_([0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 ime.gtimg.com（腾讯 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-homepage",
+      "kind": "official",
+      "url": "http://ime.gtimg.com/pc/pinyin_guanwang_16.12.0.7354.exe",
+      "template": "http://ime.gtimg.com/pc/pinyin_guanwang_{VERSION}.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 255159240,
+      "priority": 1,
+      "enabled": true,
+      "note": "官网首页按钮链接（guanwang = 官网包）；https 同址也 200",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "255159240 字节，application/x-msdownload；https 与 http 都 200" }
+    },
+    {
+      "id": "official-winget-build",
+      "kind": "official",
+      "url": "https://ime.gtimg.com/pc/build/_sogou_pinyin_16.12.0.7354_0.exe",
+      "template": "https://ime.gtimg.com/pc/build/_sogou_pinyin_{VERSION}_0.exe",
+      "versioned": true,
+      "sha256": "aa4e16ddea4d248002ab2ef3bbdaaa2b8d3eeb6cd4f59c96eaf29b289f69de09",
+      "sizeBytes": 255130120,
+      "priority": 2,
+      "enabled": true,
+      "note": "winget manifest Sogou.SogouInput 16.12.0.7354 的 URL（构建包命名）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "255130120 字节，application/x-msdownload；sha256 来自 winget manifest" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机搜狗输入法 16.11.0.7076（C:\\Program Files (x86)\\SogouInput）。安装器 NSIS（下载前 300KB 有 Nullsoft/NSIS 签名）。两个官方包版本号相同（16.12.0.7354），大小差 29,120 字节；只有 winget 的 build 包有 hash。",
+  "ambiguities": ["官网首页链接（pinyin_guanwang_…）与 winget manifest 链接（_sogou_pinyin_…_0.exe）是两个不同的官方安装包，版本号相同；默认用官网首页那个，winget 那个作为备选。"]
+}

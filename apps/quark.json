@@ -1,0 +1,68 @@
+{
+  "id": "quark",
+  "name": "Quark",
+  "nameZh": "夸克",
+  "userInput": "夸克网盘",
+  "vendor": "广州市动悦信息技术有限公司 (Quark / Alibaba)",
+  "officialSite": "https://www.quark.cn/",
+  "downloadPage": "https://www.quark.cn/",
+  "wingetId": "Alibaba.Quark",
+  "msstoreId": null,
+  "localVersion": "7.8.0.1130",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "7.7.8.1125",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官方分发入口是滚动重定向：GET https://download.quark.cn/download/quarkpc?ch=pcquark@homepage_oficial → 302 到 https://umcdn.quark.cn/download/37212/quarkpc/pcquark@homepage_oficial/QuarkPC_V7.7.8.1125_pc_pf30002_(zh-cn)_release_(Build3384415-1000-x64).exe（实测 206，417,967,544 字节，sha256 见 winget）。注意：官网页面的 downloadConfig 里还挂着更旧的 QuarkPC_V1.2.5.25（2024-03 构建，渠道 pcquark@store_guanwang），别用。本机 7.8.0.1130 是客户端自己更新上去的（C:\\Program Files\\Quark\\build_info.json 里 product_channel = pcquark@homepage_oficial@999），公开直链目前只到 7.7.8.1125。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://download.quark.cn/download/quarkpc?ch=pcquark@homepage_oficial",
+      "match": "QuarkPC_V{VERSION}_"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 umcdn.quark.cn（阿里/夸克 CDN，非 GitHub），gh-proxy 代理不到；官方直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-redirect",
+      "kind": "official",
+      "url": "https://download.quark.cn/download/quarkpc?ch=pcquark@homepage_oficial",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 417967544,
+      "priority": 1,
+      "enabled": true,
+      "note": "滚动重定向入口（按 channel 返回当前版本的 umcdn 直链）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "302 → https://umcdn.quark.cn/download/37212/quarkpc/pcquark@homepage_oficial/QuarkPC_V7.7.8.1125_pc_pf30002_(zh-cn)_release_(Build3384415-1000-x64).exe，随后 206，417967544 字节" }
+    },
+    {
+      "id": "official-umcdn-versioned",
+      "kind": "official",
+      "url": "https://umcdn.quark.cn/download/37212/quarkpc/pcquark@homepage_oficial/QuarkPC_V7.7.8.1125_pc_pf30002_(zh-cn)_release_(Build3384415-1000-x64).exe",
+      "template": "https://umcdn.quark.cn/download/37212/quarkpc/pcquark@homepage_oficial/QuarkPC_V{VERSION}_pc_pf30002_(zh-cn)_release_(Build{BUILD_ID}-1000-x64).exe",
+      "versioned": true,
+      "sha256": "b3c61749ed80f9d832087eb534dfd1381b43363dd52d1402a4200a58b998c32c",
+      "sizeBytes": 417967544,
+      "priority": 2,
+      "enabled": true,
+      "note": "滚动入口 302 后的版本化直链；URL 与 sha256 来自 winget manifest Alibaba.Quark 7.7.8.1125；BUILD_ID（3384415）每版都变",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "206，417967544 字节，application/octet-stream" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方滚动直链（夸克 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机装的是「夸克」PC 客户端 7.8.0.1130（C:\\Program Files\\Quark，Publisher 广州市动悦信息技术有限公司，build_info.json: product_version 7.8.0.1130 / product_channel pcquark@homepage_oficial@999 / output_exe_name QuarkPC_V7.8.0.1130_windows_pf5001_(zh-cn)_release_999_(Build261231161859)）——和 winget 的 Alibaba.Quark 同一产品（7.7.8.1125 → 7.8.0.1130 是自动更新）。安装器 inno。",
+  "ambiguities": ["任务写「夸克网盘 7.8.0.1130」，本机实际装的是「夸克」PC 客户端 7.8.0.1130（QuarkPC，winget Alibaba.Quark）；winget 里还有单独的 Alibaba.QuarkCloudDrive 3.24.0（夸克网盘客户端），是另一个客户端。清单按本机收 Alibaba.Quark。", "公开直链只到 7.7.8.1125，本机 7.8.0.1130 来自客户端自动更新；按 build_info 的命名试过 QuarkPC_V7.8.0.1130_windows_pf5001_... 得到 404。", "官网首页 downloadConfig.downloadLink 挂的是 2024 年的 QuarkPC_V1.2.5.25（pcquark@store_guanwang），比 winget 还旧，不要用。"]
+}

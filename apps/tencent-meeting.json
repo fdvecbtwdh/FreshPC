@@ -1,0 +1,82 @@
+{
+  "id": "tencent-meeting",
+  "name": "Tencent Meeting",
+  "nameZh": "腾讯会议",
+  "userInput": "腾讯会议 Tencent Meeting",
+  "vendor": "腾讯科技（深圳）有限公司 (Tencent)",
+  "officialSite": "https://meeting.tencent.com/",
+  "downloadPage": "https://meeting.tencent.com/download/",
+  "wingetId": "Tencent.TencentMeeting",
+  "msstoreId": null,
+  "localVersion": "3.47.2.405",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/SilentInstall=0",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "3.50.0.441",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网下载页是 Next.js，直链靠页面调用的官方接口：GET https://meeting.tencent.com/web-service/query-download-info?q=<urlencode(JSON)>&nonce=<16 位随机串>，q=[{\"package-type\":\"app\",\"channel\":\"0300000000\",\"arch\":\"x86_64\",\"platform\":\"windows\"}] → info-list[0] 给 version / url / md5 / size（当前 3.50.0.441、308,323,256 字节、md5 95d008a86700804484d09909d359e00a、.../TencentMeeting_0300000000_3.50.0.441_x86_64.publish.officialwebsite.exe）。URL 里的 cos/<hash> 是内容哈希，版本化、不可猜。winget manifest 另有主通道 3.51.1.404（..._3.51.1.404_x86_64.publish.exe，311,666,240 字节）。",
+    "resolver": {
+      "kind": "vendor_api",
+      "url": "https://meeting.tencent.com/web-service/query-download-info",
+      "jsonField": "info-list[0].url",
+      "versionField": "info-list[0].version"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 updatecdn.meeting.qq.com（腾讯 CDN，非 GitHub），gh-proxy 代理不到；官方接口 + 直链实测可用，建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-api",
+      "kind": "official_api",
+      "url": "https://meeting.tencent.com/web-service/query-download-info?q=%5B%7B%22package-type%22%3A%22app%22%2C%22channel%22%3A%220300000000%22%2C%22arch%22%3A%22x86_64%22%2C%22platform%22%3A%22windows%22%7D%5D&nonce=abcdefghijklmnop",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "note": "参数：q=URL 编码的 JSON 数组（package-type/channel/arch/platform），nonce=任意 16 位串；只能 GET（POST 返回 404）",
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 200, "note": "返回 {\"code\":0,\"info-list\":[{channel,platform,md5,size,url,version,sub-date}]}；version=3.50.0.441, size=308323256, md5=95d008a86700804484d09909d359e00a, sub-date=2026-12-14" }
+    },
+    {
+      "id": "official-website-build",
+      "kind": "official",
+      "url": "https://updatecdn.meeting.qq.com/cos/95d008a86700804484d09909d359e00a/TencentMeeting_0300000000_3.50.0.441_x86_64.publish.officialwebsite.exe",
+      "template": null,
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 308323256,
+      "priority": 2,
+      "enabled": true,
+      "note": "官网接口给的最新版（officialwebsite 构建）；md5 95d008a86700804484d09909d359e00a（接口同时给）",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "308323256 字节，application/x-msdownload" }
+    },
+    {
+      "id": "official-winget-main-channel",
+      "kind": "official",
+      "url": "https://updatecdn.meeting.qq.com/cos/c342024d6e00c6a6fbfaa4ae53e54447/TencentMeeting_0300000000_3.51.1.404_x86_64.publish.exe",
+      "template": null,
+      "versioned": true,
+      "sha256": "764130234e8d683c00af518c38ea2e1b56852145626084d6814cc6e57b7d677e",
+      "sizeBytes": 311666240,
+      "priority": 3,
+      "enabled": true,
+      "note": "winget manifest Tencent.TencentMeeting 3.51.1.404 的 x86_64 InstallerUrl（主通道构建，不带 officialwebsite），版本比官网接口给的 3.50.0.441 新",
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "311666240 字节，application/x-msdownload" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方接口 + 直链（腾讯 CDN），但非 GitHub 不可镜像；建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机腾讯会议 3.47.2.405（C:\\Program Files\\Tencent\\WeMeet）。安装器 NSIS（下载前 300KB 有 Nullsoft/NSIS 签名），winget manifest 的静默参数是 Silent: /SilentInstall=0。",
+  "ambiguities": ["官网接口给的 3.50.0.441（officialwebsite 构建）比 winget 的 3.51.1.404（主通道 publish 构建）旧一个小版本；清单 observedVersion 取官网 API 的值，另一个源也列着。", "接口必须 GET + q（URL 编码 JSON 数组）+ nonce（16 位串）；POST 404。channel=0300000000 是国内主通道。"]
+}

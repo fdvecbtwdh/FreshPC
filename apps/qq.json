@@ -1,0 +1,82 @@
+{
+  "id": "qq",
+  "name": "QQ",
+  "nameZh": "QQ",
+  "userInput": "QQ",
+  "vendor": "腾讯科技（深圳）有限公司 (Tencent)",
+  "officialSite": "https://im.qq.com/",
+  "downloadPage": "https://im.qq.com/index/#/windows",
+  "wingetId": "Tencent.QQ.NT",
+  "msstoreId": null,
+  "localVersion": "9.9.33.51802",
+  "installer": {
+    "type": "exe",
+    "silentArgs": "/s",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "9.9.38",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "官网下载页是 SPA，下载地址来自官方配置 JSON：GET https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json（页面里还有 https://im.qq.com/proxy/domain/qq-web.cdn-go.cn/... 的备用路径）→ Windows.version = 9.9.38（updateDate 2026-12-16）、Windows.ntDownloadX64Url = https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.38/release/4bf75e37/QQ_9.9.38_261216_x64_01.exe（路径带构建 hash，每版都变）。本机实测这个 ntDownloadX64Url 返回 403（0 字节）；同一版本 winget manifest 里另有 /QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe 实测 206 可用。",
+    "resolver": {
+      "kind": "vendor_api",
+      "url": "https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json",
+      "jsonField": "Windows.ntDownloadX64Url",
+      "versionField": "Windows.version"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 qqdl.gtimg.cn（腾讯 CDN，非 GitHub），gh-proxy 代理不到；建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-config-api",
+      "kind": "official_api",
+      "url": "https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 1581,
+      "priority": 1,
+      "enabled": true,
+      "note": "官方下载配置 JSON（Windows / Linux / macOS 的版本与下载 URL；Windows 段有 version、updateDate、downloadUrl(旧 9.7)、ntDownloadUrl、ntDownloadX64Url、ntDownloadARMUrl）",
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 200, "note": "1581 字节 JSON；Windows.version=9.9.38、updateDate=2026-12-16" }
+    },
+    {
+      "id": "winget-x64",
+      "kind": "official",
+      "url": "https://qqdl.gtimg.cn/qqfile/QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe",
+      "template": null,
+      "versioned": true,
+      "sha256": "210da461038eed54d757084d74cc9bee4a2f04ca4fbecab91d332b0b3b627e45",
+      "sizeBytes": 334427312,
+      "priority": 2,
+      "enabled": true,
+      "note": "winget manifest Tencent.QQ.NT 9.9.38.55173 的 x64 InstallerUrl（注意路径是 /QQNT/ 而不是配置 JSON 里的 /QQNTV2/）",
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "334427312 字节，application/octet-stream" }
+    },
+    {
+      "id": "official-config-x64",
+      "kind": "official",
+      "url": "https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.38/release/4bf75e37/QQ_9.9.38_261216_x64_01.exe",
+      "template": "https://qqdl.gtimg.cn/qqfile/QQNTV2/{VERSION}/release/{BUILD_HASH}/QQ_{VERSION}_{BUILD_DATE}_x64_01.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": false,
+      "note": "官方 pcConfig.json 的 Windows.ntDownloadX64Url 原值；构建 hash（4bf75e37）与日期（261216）每版都变",
+      "verified": { "at": "2027-01-01", "method": "HEAD + GET Range", "status": 403, "note": "本机对 qqdl.gtimg.cn 的 QQNTV2 路径返回 403（0 字节），换 UA/Referer 也一样；没拿到字节数" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "官方配置接口给直链，但直链在腾讯 CDN 不可镜像、且本机实测配置里的那个 URL 403；建议自建备份兜底。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "本机 QQ 9.9.33.51802（NT 架构）。下载链接分散：官方配置 JSON 的 ntDownloadX64Url 在本机 403；同一版本 winget manifest 的 /QQNT/.../beta/... 链接可用（206）。安装器是 exe（winget 记 ElevationRequirement: elevatesSelf，Silent: /s）。",
+  "ambiguities": ["官方 pcConfig.json 的 Windows.ntDownloadX64Url 在本机返回 403，实际可下的是 winget manifest 的 /QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe；两者版本号同为 9.9.38。", "winget 另有一个旧包 Tencent.QQ 9.5.3.28008（老 QQ）；清单按本机 QQ 9.9.33.51802 收 NT 包 Tencent.QQ.NT。", "官方配置 JSON 里 Windows.downloadUrl 还挂着一个更老的 PCQQ 9.7.25.29417（旧版 QQ，不是 NT）。"]
+}
