@@ -27,9 +27,22 @@
   "mirror": {
     "strategy": "own_backup_required",
     "ghProxyApplicable": false,
-    "note": "官网只给网盘（小飞机/123云盘/百度/天翼/微云/蓝奏），没有可镜像的直链，任何镜像站都代理不了 → 必须人工下载后放我们自己的 GitHub Release / GitLab 并固定 sha256。目前尚未做自建备份（本轮只核实来源）。"
+    "note": "官网只给网盘（小飞机/123云盘/百度/天翼/微云/蓝奏），没有可镜像的直链，任何镜像站都代理不了 → 必须人工下载后放我们自己的 GitHub Release / GitLab 并固定 sha256。2025.07R2 已自建备份：GitHub Release 预发布 tag backup-tubatools-2025.07r2（见 sources[0]）；官网当前 2027.01 未备份。"
   },
   "sources": [
+    {
+      "id": "own-github-release-backup",
+      "kind": "own_backup",
+      "url": "https://github.com/fdvecbtwdh/FreshPC/releases/download/backup-tubatools-2025.07r2/Tubatools-2025.07R2-setup.7z",
+      "template": null,
+      "versioned": true,
+      "sha256": "64cc197c1145e82c1eebf7483d37fa206efbbc2974f60bde3d45c59528c47b0a",
+      "sizeBytes": 196975734,
+      "priority": 0,
+      "enabled": true,
+      "note": "自建备份：GitHub Release 预发布 tag backup-tubatools-2025.07r2（资产 Tubatools-2025.07R2-setup.7z + .sha256，--prerelease，不占 latest）。来源：本机百度网盘下载的 图吧工具箱2025.07R2安装包.7z（原样上传，内含 图吧工具箱2025.07R2安装包.exe 197,547,422 字节）。版本 2025.07R2（官网当前标 2027.01，此备份较旧）。",
+      "verified": { "at": "2027-01-01", "method": "sha256 + gh release view", "status": 200, "note": "本地 sha256 64cc197c…47b0a；上传后 Release asset digest 一致" }
+    },
     {
       "id": "netdisk-feijipan",
       "kind": "manual_netdisk",
@@ -137,9 +150,9 @@
   ],
   "backup": {
     "required": true,
-    "why": "官网只有网盘、没有直链（连「立即下载」都是小飞机网盘分享），必须人工下载后放进我们自己的 GitHub Release / GitLab 备份并固定 sha256；每次升版都要人工重做。本轮尚未上传备份。",
+    "why": "官网只有网盘、没有直链（连「立即下载」都是小飞机网盘分享），必须人工下载后放进我们自己的 GitHub Release / GitLab 备份并固定 sha256；每次升版都要人工重做。2025.07R2 已备份到 GitHub Release 预发布 backup-tubatools-2025.07r2；官网当前 2027.01 未备份，GitLab 未做。",
     "targets": ["own_github_backup", "own_gitlab"]
   },
-  "notes": "本机图吧工具箱 2025.07（C:\\图吧工具箱\\图吧工具箱202507，注册表 Publisher=Sunlight Studio）。官网唯一域名是 www.tbtool.cn（页面写明：官网曾被必应屏蔽，搜到的多为仿站/带木马；官方声明从不提供夸克网盘、迅雷网盘链接）。官网下载页当前标 2027.01（本机 2025.07 落后较多）。绿色版是 7z 压缩包；主安装包是 exe（自解压安装器）。",
-  "ambiguities": ["winget 里的 luolangaga.tubatools（商品名「图吧工具箱winui3」，2.0.1）是第三方用 WinUI 3 重构的版本，不是原作者（Sunlight Studio）的作品；清单不收它。", "官网只给网盘（+ 建议人工备份）；页面公布的 sha256 是整包哈希，本轮没下载核对。", "官网页把版本写成日期式（2027.01），本机是 2025.07；安装包静默参数未知。"]
+  "notes": "本机图吧工具箱 2025.07（C:\\图吧工具箱\\图吧工具箱202507，注册表 Publisher=Sunlight Studio）。官网唯一域名是 www.tbtool.cn（页面写明：官网曾被必应屏蔽，搜到的多为仿站/带木马；官方声明从不提供夸克网盘、迅雷网盘链接）。官网下载页当前标 2027.01（本机 2025.07 落后较多）。绿色版是 7z 压缩包；主安装包是 exe（自解压安装器）。自建备份（2027-01-01）：用本机安装包 D:\\BaiduNetdiskDownload\\图吧工具箱2025.07R2安装包.7z（196,975,734 字节，sha256 64cc197c1145e82c1eebf7483d37fa206efbbc2974f60bde3d45c59528c47b0a）原样上传为 GitHub Release 预发布 tag backup-tubatools-2025.07r2（资产 Tubatools-2025.07R2-setup.7z + .sha256）；官网当前 2027.01 仍只有网盘。",
+  "ambiguities": ["winget 里的 luolangaga.tubatools（商品名「图吧工具箱winui3」，2.0.1）是第三方用 WinUI 3 重构的版本，不是原作者（Sunlight Studio）的作品；清单不收它。", "官网只给网盘（+ 建议人工备份）；页面公布的 2027.01 sha256 是整包哈希，本轮没下载核对（我们自己的 2025.07R2 备份 sha256 见 sources[0]）。", "官网页把版本写成日期式（2027.01），本机是 2025.07；安装包静默参数未知。"]
 }

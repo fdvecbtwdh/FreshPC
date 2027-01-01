@@ -37,7 +37,7 @@
 | 24 | QQ | **QQ**（腾讯） | https://im.qq.com/ | 官方配置 JSON `https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json` → `Windows.ntDownloadX64Url`（当前 9.9.38，**本机实测 403**） | `Tencent.QQ.NT` | exe · `/s`（winget 清单） | 官方直链 · 建议备份 | 实际可下的是 winget 的 `/QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe`（206）；本机 9.9.33.51802 |
 | 25 | 搜狗输入法 | **搜狗输入法**（Sogou） | https://shurufa.sogou.com/（pinyin.sogou.com 302 过去） | 官网首页 HTML 直接给 `http://ime.gtimg.com/pc/pinyin_guanwang_16.12.0.7354.exe`；winget 另用 `…/pc/build/_sogou_pinyin_16.12.0.7354_0.exe` | `Sogou.SogouInput` | nullsoft · `/S`（推断） | 官方直链 · 建议备份 | 两个官方包版本同、大小差 29,120 字节；本机 16.11.0.7076 |
 | 26 | Watt Toolkit / Steam++ | **Watt Toolkit**（原 Steam++，BeyondDimension） | https://steampp.net/ | 资产带版本：GitHub API `releases/latest`（tag 纯版本号 `3.4.0`）→ `Steam++_v3.4.0_win_x64_jit.exe` | 无 | nullsoft · `/S`（推断） | **上游可镜像（gh-proxy）** · 不备份 | 仓库 BeyondDimension/SteamTools；还有 aot 与便携 7z；本机 3.1.2025.0 |
-| 27 | 图吧工具箱 | **图吧工具箱 / Tuba Toolbox**（Sunlight Studio / 图拉丁吧） | https://www.tbtool.cn/ | **无直链**：下载页「立即下载」= 小飞机网盘 `https://share.feijipan.com/s/HCi1J97i`，其余是 123云盘/百度/天翼/微云/蓝奏；页面标 `2027.01` 与 sha256 `6733F8E8…621B8138` | 无（`luolangaga.tubatools` 是第三方 WinUI3 重构版，不收） | exe（自解压）· 静默参数未知 | **需自建备份（必须）· 尚未备份** | 假站多，官网只有 tbtool.cn；本机 2025.07 |
+| 27 | 图吧工具箱 | **图吧工具箱 / Tuba Toolbox**（Sunlight Studio / 图拉丁吧） | https://www.tbtool.cn/ | **无直链**：下载页「立即下载」= 小飞机网盘 `https://share.feijipan.com/s/HCi1J97i`，其余是 123云盘/百度/天翼/微云/蓝奏；页面标 `2027.01` 与 sha256 `6733F8E8…621B8138` | 无（`luolangaga.tubatools` 是第三方 WinUI3 重构版，不收） | exe（自解压）· 静默参数未知 | **需自建备份（必须）· 已备份 2025.07R2（预发布 `backup-tubatools-2025.07r2`）** | 假站多，官网只有 tbtool.cn；本机 2025.07 |
 | 28 | 百度网盘 | **百度网盘 / Baidu Netdisk**（Baidu） | https://pan.baidu.com/ | 官网页面是 JS、只挂旧链接（7.45.2.1）；最新读 winget manifest（`8.11.7`）→ `https://issuepcdn.baidupcs.com/issue/netdisk/yunguanjia/x64/BaiduNetdisk_8.11.7.101_x64.exe` | `Baidu.BaiduNetdisk` | nullsoft · `/S`（推断） | 官方直链 · 建议备份 | 该 CDN 拒绝 HEAD（405），用 Range GET 验到 560,572,648 字节；本机 8.6.0 |
 | 29 | 夸克网盘 | **夸克 Quark**（Quark / 阿里） | https://www.quark.cn/ | **滚动重定向**：`https://download.quark.cn/download/quarkpc?ch=pcquark@homepage_oficial` → 302 `umcdn.quark.cn/…/QuarkPC_V7.7.8.1125_…exe` | `Alibaba.Quark`（另有 `Alibaba.QuarkCloudDrive`，是另一个客户端） | inno · `/VERYSILENT …`（推断） | 官方直链 · 建议备份 | 本机「夸克」7.8.0.1130 来自客户端自更新，公开直链只到 7.7.8.1125 |
 | 30 | 钉钉 DingTalk | **DingTalk / 钉钉**（钉钉中国 / Alibaba） | https://www.dingtalk.com/ | 官网主按钮 JS 生成：`https://www.dingtalk.com/win/d/` → 302 `…/win_downloader/20261223142238/dingtalk_downloader.exe`（在线下载器，5,373,800 字节）；页面静态完整包只有无障碍版 `8.2.0` | `Alibaba.DingTalk.Mainland`（winget 停在 7.1.0，见歧义） | nullsoft · `/S`（推断） | 官方直链（**只有在线下载器**）· **必须人工备份完整包** | 本机 8.3.40-Release.260630007；winget 的 Mainland / Overseas 两包都不可靠 |
@@ -58,7 +58,7 @@
 |---|---|---|---|
 | `upstream_mirror` | 上游本身在 GitHub Releases / 有可被镜像站直接代理的地址（gh-proxy 前缀镜像能覆盖） | **不备份**，镜像站直接指向上游 | opencode、clash-party、mdm、7zip、git、obs-studio、telegram-desktop、localsend、watt-toolkit、obsidian |
 | `official_direct` | 上游只有厂商 CDN 直链，不是 GitHub，gh-proxy 这类前缀镜像代理不到 | 不强制；配置里留 `backup.targets`，出问题再补（`backup.required=true` 的两个例外见下） | radmin-vpn、huorong、steam、sunlogin、pdfgear、dsh、nvidia-app、epic-games、audiorelay、potplayer、nodejs、python314、vscode、wechat、qq、sogou-ime、baidunetdisk、quark、dingtalk（只给在线下载器，`backup.required=true`）、tencent-meeting、formatfactory、bandizip |
-| `own_backup_required` | 连可用的官方直链都没有（只有网盘） | **必须**由我们人工下载、上传 GitHub Release / GitLab 并固定 sha256 | dragonkms（已备份 26.11.16 到 GitHub Release 预发布 `backup-dragonkms-26.11.16`；GitLab 待补）、tubatools 图吧工具箱（官网只有网盘，**尚未备份**） |
+| `own_backup_required` | 连可用的官方直链都没有（只有网盘） | **必须**由我们人工下载、上传 GitHub Release / GitLab 并固定 sha256 | dragonkms（已备份 26.11.16 到 GitHub Release 预发布 `backup-dragonkms-26.11.16`；GitLab 待补）、tubatools 图吧工具箱（已备份 2025.07R2 → GitHub Release 预发布 `backup-tubatools-2025.07r2`；官网 2027.01 未备；GitLab 待补） |
 
 要点：`official_direct` 是「现在能直接下、但哪天被墙/失效没有镜像可切」的那类，所以配置里保留自行备份的开关；真正必须备份的是拿不到直链的 DragonKMS、图吧工具箱，外加 **钉钉**（官方主下载只发在线下载器 stub，拿不到可离线复现的完整包，所以虽然算 `official_direct`，`backup.required` 也标了 `true`）。
 
@@ -246,7 +246,7 @@
 
 ### 27. 图吧工具箱（特殊项）
 - 官网 https://www.tbtool.cn/ ，下载页 https://www.tbtool.cn/download/ （200）。**没有直链**：页面「立即下载」按钮就是小飞机网盘分享 `https://share.feijipan.com/s/HCi1J97i`，另有 123云盘 / 百度 / 天翼 / 微云 / 蓝奏（分主安装包、传统版、绿色版 7z 三组，带提取码）。页面标 **最新版本 2027.01**、文件哈希 `6733F8E8992E647B16102A20CFD809476A73F28784E768BA8B43DAED621B8138`（sha256）。本机 2025.07（`C:\图吧工具箱\图吧工具箱202507`）。
-- 处理方式：与 DragonKMS 同类 → **必须人工下载 → 上传我们自己的 GitHub Release / GitLab → 清单固定 sha256**；升级也要人工重做。本轮只核实来源，**备份尚未做**。
+- 处理方式：与 DragonKMS 同类 → **必须人工下载 → 上传我们自己的 GitHub Release / GitLab → 清单固定 sha256**；升级也要人工重做。2027-01-01 已用本机安装包做备份：`D:\BaiduNetdiskDownload\图吧工具箱2025.07R2安装包.7z`（196,975,734 字节，sha256 `64cc197c1145e82c1eebf7483d37fa206efbbc2974f60bde3d45c59528c47b0a`）→ GitHub Release 预发布 `backup-tubatools-2025.07r2`（资产 `Tubatools-2025.07R2-setup.7z` + `.sha256`）。**官网当前 2027.01 仍未备份**。
 - 风险：官网声明曾被必应屏蔽、搜索结果前排是仿站（含木马）；官方域名只有 tbtool.cn，并声明从不提供夸克网盘/迅雷网盘链接。winget 上的 `luolangaga.tubatools` 与商店「图吧工具箱winui3」是第三方 WinUI3 重构版，不是原作者（Sunlight Studio）的作品。
 
 ### 28. 百度网盘
@@ -323,7 +323,7 @@
 | QQ 配置直链 403 | 官方 `pcConfig.json` 的 `Windows.ntDownloadX64Url` 本机实测 403；实际可下的是 winget 的 `/QQNT/9.9.38/beta/8742bdc3/QQ9.9.38.55173_x64.exe`（206）。两者版本号同为 9.9.38。 |
 | 搜狗两个官方包 | `pinyin_guanwang_16.12.0.7354.exe`（官网首页，255,159,240 字节）vs `_sogou_pinyin_16.12.0.7354_0.exe`（winget，255,130,120 字节）；版本相同、大小差 29,120 字节。 |
 | Watt Toolkit 改名 | Steam++ → Watt Toolkit；仓库仍是 `BeyondDimension/SteamTools`，资产名仍带 Steam++；有 jit / aot 两种发行版；winget 没有包。 |
-| 图吧工具箱 | 只有网盘、没有直链（连「立即下载」都是小飞机网盘）；官网唯一域名 `tbtool.cn`（必应搜出来的是假站）；winget 的 `luolangaga.tubatools` / 商店「图吧工具箱winui3」是第三方 WinUI3 重构版，不是原作者；本轮未做自建备份。 |
+| 图吧工具箱 | 只有网盘、没有直链（连「立即下载」都是小飞机网盘）；官网唯一域名 `tbtool.cn`（必应搜出来的是假站）；winget 的 `luolangaga.tubatools` / 商店「图吧工具箱winui3」是第三方 WinUI3 重构版，不是原作者；2025.07R2 已自建备份（`backup-tubatools-2025.07r2`）。 |
 | 百度网盘直链 | 官网页面不吐最新直链（JS bundle 停在 7.45.2.1），版本取 winget manifest 8.11.7；该 CDN 拒绝 HEAD（405），用 Range GET 验的。 |
 | 夸克 | 本机「夸克」7.8.0.1130 = winget `Alibaba.Quark`；winget 另有 `Alibaba.QuarkCloudDrive` 3.24.0（另一个客户端）；公开直链只到 7.7.8.1125（本机 7.8.0.1130 来自客户端自更新）。 |
 | 钉钉 | winget `Alibaba.DingTalk.Mainland` 停在 7.1.0（2023）、`Alibaba.DingTalk.Overseas` 指向海外构建（winget-pkgs issue #362604）；官网只发在线下载器（`/win/d/` → `dingtalk_downloader.exe`），静态完整包只有无障碍版 8.2.0。 |
@@ -344,7 +344,7 @@
 | `github_latest_asset` | 无固定名；用 GitHub API `releases/latest`（或 release 里的 `latest.yml`）拼资产名 | clash-party、mdm、git、obs-studio、telegram-desktop、localsend、watt-toolkit、obsidian |
 | `vendor_api` / `scrape_page` | 调厂商 JSON 接口或抓官网页面 HTML 提取当前版本 | sunlogin（client-api.oray.com）、radmin-vpn、pdfgear、audiorelay、nvidia-app、huorong（同时也是 redirect）、nodejs（nodejs.org/dist/index.json）、tencent-meeting（web-service/query-download-info）、qq（pcConfig.json）、7zip（7-zip.org/download.html）、python314（python.org/downloads/windows）、wechat（windows.weixin.qq.com）、sogou-ime（shurufa.sogou.com）、formatfactory（pcfreetime.com/formatfactory/index.php） |
 | `winget_manifest` | 读 winget-pkgs 最新版本目录里的 `InstallerUrl`（版本 + SHA256 都在） | epic-games、baidunetdisk |
-| `manual` | 人工下载 + 我们自己的备份（dragonkms 已把 26.11.16 备份到 GitHub Release 预发布，见 §3-8） | dragonkms、tubatools（图吧工具箱，尚未备份） |
+| `manual` | 人工下载 + 我们自己的备份（dragonkms 已把 26.11.16 备份到 GitHub Release 预发布，见 §3-8） | dragonkms（已备 26.11.16）、tubatools 图吧工具箱（已备 2025.07R2） |
 
 ---
 
