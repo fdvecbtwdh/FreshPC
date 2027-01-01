@@ -1,0 +1,54 @@
+{
+  "id": "pdfgear",
+  "name": "PDFgear",
+  "nameZh": "PDFgear",
+  "userInput": "pdfgear",
+  "vendor": "PDFgear",
+  "officialSite": "https://www.pdfgear.com/",
+  "downloadPage": "https://www.pdfgear.com/download/",
+  "wingetId": "PDFgear.PDFgear",
+  "msstoreId": null,
+  "localVersion": "2.1.20",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "3.0.2",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有不带版本号的文件名（pdfgear_setup_latest.exe 返回 403）。最新版从官方下载页 https://www.pdfgear.com/download/ 的 HTML 抓 pdfgear_setup_v<ver>.exe，或读 winget manifest PDFgear.PDFgear 的最新版本目录。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://www.pdfgear.com/download/",
+      "match": "https://downloadfiles\\.pdfgear\\.com/releases/windows/pdfgear_setup_v([0-9.]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 downloadfiles.pdfgear.com（Cloudflare R2/自定义域名，非 GitHub），gh-proxy 不能代理；建议自建备份兜底（安装包 ~140MB）。"
+  },
+  "sources": [
+    {
+      "id": "official-dl",
+      "kind": "official",
+      "url": "https://downloadfiles.pdfgear.com/releases/windows/pdfgear_setup_v3.0.2.exe",
+      "template": "https://downloadfiles.pdfgear.com/releases/windows/pdfgear_setup_v{VERSION}.exe",
+      "versioned": true,
+      "sha256": "64b3d97b18328ecf3c4f033946efa92e394e4e8ad6cdc65c8a0fc9f23a94b050",
+      "sizeBytes": 146572424,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "146572424 字节；sha256 来自 winget manifest 3.0.2" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链；非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "官方站点同时给 macOS/iOS 链接，本清单只收 Windows。本机版本 2.1.20 落后于官方 3.0.2（winget 也是 3.0.2）。",
+  "ambiguities": []
+}

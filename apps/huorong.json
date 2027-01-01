@@ -1,0 +1,54 @@
+{
+  "id": "huorong",
+  "name": "Huorong Security",
+  "nameZh": "火绒安全软件",
+  "userInput": "火绒",
+  "vendor": "北京火绒网络科技有限公司",
+  "officialSite": "https://www.huorong.cn/",
+  "downloadPage": "https://www.huorong.cn/person5.html",
+  "wingetId": null,
+  "msstoreId": "XPDNH1FMW7NB40",
+  "localVersion": "6.0.13.5",
+  "installer": {
+    "type": "exe",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "6.0.13.6",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官方下载页 https://www.huorong.cn/person5.html 的按钮指向 https://www.huorong.cn/product/downloadHr60.php?pro=hr60，该地址 302 到 down-tencent.huorong.cn/sysdiag-all-x86-<版本>-<日期>.exe —— 这个 302 本身就是滚动最新直链，直接 GET 即可拿到当前最新版安装包（文件名带版本和日期）。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://www.huorong.cn/product/downloadHr60.php?pro=hr60",
+      "finalUrl": "https://down-tencent.huorong.cn/sysdiag-all-x86-6.0.13.6-2026.12.31.1.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 down-tencent.huorong.cn（非 GitHub），gh-proxy 不能代理；建议自建仓库备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-redirect",
+      "kind": "official",
+      "url": "https://www.huorong.cn/product/downloadHr60.php?pro=hr60",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 55683184,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET(302->HEAD)", "status": 200, "note": "302 -> https://down-tencent.huorong.cn/sysdiag-all-x86-6.0.13.6-2026.12.31.1.exe，HEAD 200，55683184 字节" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "官方可直连且有滚动直链；但非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "winget 没有 Huorong.Huorong 之类的包（只有 msstore XPDNH1FMW7NB40）。downloadHr60.php?pro=hr60 与 download.php?pro=hr60 都 302 到同一个 sysdiag-all-x86 安装包（文件名写 x86，官方只给这一个「全量」包）。另外 pro=appstore2 是火绒应用商店（HrAppStore2）。下载页给出的另一个链接 pro=hr60 之外没有单独的 x64 包。",
+  "ambiguities": []
+}

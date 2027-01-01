@@ -1,0 +1,66 @@
+{
+  "id": "opencode",
+  "name": "OpenCode",
+  "nameZh": "OpenCode",
+  "userInput": "opencode",
+  "vendor": "Anomaly Innovations, Inc. (anomalyco)",
+  "officialSite": "https://opencode.ai/",
+  "downloadPage": "https://opencode.ai/desktop",
+  "wingetId": "Anomaly.OpenCode.Desktop",
+  "msstoreId": null,
+  "localVersion": "2.6.4",
+  "installer": {
+    "type": "exe",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2.7.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "两条滚动路径都实测可用：① 官方更新接口 https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe -> 302 到 https://opencode.ai/files/bin/2.7.0/opencode-desktop-win-x64.exe；② GitHub Release 资产名不带版本号：https://github.com/anomalyco/opencode/releases/latest/download/opencode-desktop-win-x64.exe。",
+    "resolver": {
+      "kind": "redirect",
+      "url": "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe",
+      "finalUrl": "https://opencode.ai/files/bin/2.7.0/opencode-desktop-win-x64.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "上游在 GitHub Releases 且 Windows 资产名固定（不随版本变），gh-proxy 前缀镜像可直接代理 releases/latest/download/opencode-desktop-win-x64.exe，不需要自建仓库备份。"
+  },
+  "sources": [
+    {
+      "id": "official-update-api",
+      "kind": "official",
+      "url": "https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 170144136,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "302 -> https://opencode.ai/files/bin/2.7.0/opencode-desktop-win-x64.exe，170144136 字节" }
+    },
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/anomalyco/opencode/releases/latest/download/opencode-desktop-win-x64.exe",
+      "template": "https://github.com/anomalyco/opencode/releases/download/v{VERSION}/opencode-desktop-win-x64.exe",
+      "versioned": false,
+      "sha256": "ba880e36b44b92181ad9f9fcc6a0d6e0899c2f28fe4d5dcaad211f692cee22a6",
+      "sizeBytes": 170144136,
+      "priority": 2,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "302 到 release-assets.githubusercontent.com，170144136 字节；sha256 来自 winget manifest 2.7.0" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases 可镜像（gh-proxy），按规则不备份。",
+    "targets": []
+  },
+  "notes": "winget 还有 CLI 包 Anomaly.OpenCode（opencode-windows-x64.zip，portable zip）；这里清单只装桌面版。本机安装位置 ai.opencode.desktop。",
+  "ambiguities": []
+}

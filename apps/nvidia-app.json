@@ -1,0 +1,80 @@
+{
+  "id": "nvidia-app",
+  "name": "NVIDIA App",
+  "nameZh": "NVIDIA App",
+  "userInput": "NVIDIA app",
+  "vendor": "NVIDIA Corporation",
+  "officialSite": "https://www.nvidia.com/en-us/software/nvidia-app/",
+  "officialSiteZh": "https://www.nvidia.cn/software/nvidia-app/",
+  "downloadPage": "https://www.nvidia.com/en-us/software/nvidia-app/",
+  "wingetId": null,
+  "msstoreId": "XP8CLZL93F5Z4P",
+  "localVersion": null,
+  "installer": {
+    "type": "exe",
+    "silentArgs": "-s",
+    "silentArgsVerified": false,
+    "silentArgsSource": "chocolatey nvidia-app 包的 silentArgs = '-s'（社区维护，非官方文档）"
+  },
+  "latest": {
+    "observedVersion": "11.0.9.603",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有固定名的滚动 URL。最新版本从官方页 HTML 抓：nvidia.com/en-us/software/nvidia-app/ 与 nvidia.cn/software/nvidia-app/ 里的 Download 按钮就是 https://us.download.nvidia.com/nvapp/client/<ver>/x64/NVIDIA_app_v<ver>_x64.exe（中国站是 cn.download.nvidia.com 同路径）。NVIDIA 还有 OTA JSON 接口 https://ota.nvidia.com/NvApp/v1.0/self-update?{\"version\":\"x\",\"channel\":\"Official\",\"osVersion\":\"11.0\"}，但实测它给的版本落后（11.0.5.420），不建议当最新版来源。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://www.nvidia.cn/software/nvidia-app/",
+      "match": "https://cn\\.download\\.nvidia\\.com/nvapp/client/([0-9.]+)/x64/NVIDIA_app_v([0-9.]+)_x64\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 us.download.nvidia.com / cn.download.nvidia.com（非 GitHub），gh-proxy 不能代理；建议自建备份兜底（~300MB）。本机测试时 us./cn. 都被重定向到 download.nvidia.cn 并返回 403，未拿到字节数。"
+  },
+  "sources": [
+    {
+      "id": "official-us",
+      "kind": "official",
+      "url": "https://us.download.nvidia.com/nvapp/client/11.0.9.603/x64/NVIDIA_app_v11.0.9.603_x64.exe",
+      "template": "https://us.download.nvidia.com/nvapp/client/{VERSION}/x64/NVIDIA_app_v{VERSION}_x64.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "page_parse + HEAD", "status": 403, "note": "URL 来自 nvidia.com 官方页 HTML；本机 HEAD 被 302 到 us.download.nvidia.cn 后返回 403（148 字节 HTML），未能验证下载" }
+    },
+    {
+      "id": "official-cn",
+      "kind": "official",
+      "url": "https://cn.download.nvidia.com/nvapp/client/11.0.9.603/x64/NVIDIA_app_v11.0.9.603_x64.exe",
+      "template": "https://cn.download.nvidia.com/nvapp/client/{VERSION}/x64/NVIDIA_app_v{VERSION}_x64.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "page_parse + HEAD", "status": 403, "note": "URL 来自 nvidia.cn 官方页 HTML；本机 HEAD 302 到 cn.download.nvidia.cn 后 403" }
+    },
+    {
+      "id": "official-arm64",
+      "kind": "official",
+      "url": "https://us.download.nvidia.com/nvapp/client/11.0.9.603/arm64/NVIDIA_app_v11.0.9.603_arm64.exe",
+      "template": "https://us.download.nvidia.com/nvapp/client/{VERSION}/arm64/NVIDIA_app_v{VERSION}_arm64.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": false,
+      "note": "ARM64 变体，x64 机器不需要"
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链；非 GitHub 不可镜像，且本机验证下载受限，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "winget 里现在查不到 Nvidia.App（winget show Nvidia.App / winget search Nvidia 都没有），只有 msstore XP8CLZL93F5Z4P；chocolatey 社区包 nvidia-app（11.0.9.565，比官网 11.0.9.603 旧）。NVIDIA 官方 FAQ 给的下载页就是 nvidia.com/en-us/software/nvidia-app/。安装器会自检有没有 NVIDIA GPU，没 GPU 会什么都不做。",
+  "ambiguities": ["官方页有两个版本号体系：官网下载页 11.0.9.603，OTA 自更新接口只给 11.0.5.420，chocolatey 是 11.0.9.565 —— 以官网下载页为准。", "本机网络对 nvidia 下载域返回 403，未实测文件大小/sha256。"]
+}

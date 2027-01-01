@@ -1,0 +1,66 @@
+{
+  "id": "clash-party",
+  "name": "Clash Party",
+  "nameZh": "Clash Party",
+  "userInput": "clash",
+  "vendor": "mihomo-party-org",
+  "officialSite": "https://clashparty.org/",
+  "downloadPage": "https://github.com/mihomo-party-org/clash-party/releases/latest",
+  "wingetId": "Mihomo-Party.Clash-Party",
+  "msstoreId": null,
+  "localVersion": "2.0.6",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2.0.6",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本号（clash-party-windows-<ver>-x64-setup.exe），没有固定名滚动直链。取最新：① 读 release 里的 latest.yml（electron-builder 生成，所有 release 都有，实测 200，含 version 字段）；或 ② GitHub API releases/latest 拿 tag + asset 名。镜像走 gh-proxy 前缀即可。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://github.com/mihomo-party-org/clash-party/releases/latest/download/latest.yml",
+      "assetPattern": "clash-party-windows-{VERSION}-x64-setup.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "上游是 GitHub Releases，gh-proxy 前缀镜像可代理下载，不需要自建备份。仓库旧名 mihomo-party-org/mihomo-party 已改名 clash-party（GitHub API 自动重定向）。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-windows-2.0.6-x64-setup.exe",
+      "template": "https://github.com/mihomo-party-org/clash-party/releases/download/v{VERSION}/clash-party-windows-{VERSION}-x64-setup.exe",
+      "versioned": true,
+      "sha256": "6ae9dada62538ab3f0e2f71c937bc957def48f3c60d72867f500b4599bd804f1",
+      "sizeBytes": 208676899,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "release-assets.githubusercontent.com，208676899 字节；sha256 来自 winget manifest 2.0.6" }
+    },
+    {
+      "id": "github-portable",
+      "kind": "github_release",
+      "url": "https://github.com/mihomo-party-org/clash-party/releases/download/v2.0.6/clash-party-windows-2.0.6-x64-portable.7z",
+      "template": "https://github.com/mihomo-party-org/clash-party/releases/download/v{VERSION}/clash-party-windows-{VERSION}-x64-portable.7z",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 178010880,
+      "priority": 2,
+      "enabled": false,
+      "verified": { "at": "2027-01-01", "method": "github_api_asset_list", "status": 200, "note": "存在于 v2.0.6 release 资产列表，未单独下载" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "歧义说明：用户原话只说「clash」，本机装的是 Clash Party（mihomo-party-org，2.0.6），因此按 Clash Party 收录。clashparty.org 首页的「立即下载」指向 GitHub releases/latest。安装器是 electron-builder 的 NSIS（nullsoft）。",
+  "ambiguities": ["「clash」在用户语境里是泛指（Clash Verge / Clash Mi / Clash Party 都可能），本清单按本机已装的 Clash Party 收录。"]
+}

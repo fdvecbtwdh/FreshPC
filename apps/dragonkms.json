@@ -1,0 +1,80 @@
+{
+  "id": "dragonkms",
+  "name": "DragonKMS",
+  "nameZh": "DragonKMS 神龙版（原 MicroKMS）",
+  "userInput": "https://www.yishimei.cn/network/319.html",
+  "vendor": "亦是美网络（yishimei.cn，个人站长发布，无公司主体）",
+  "officialSite": "https://www.yishimei.cn/network/319.html",
+  "downloadPage": "https://www.yishimei.cn/network/319.html",
+  "wingetId": null,
+  "msstoreId": null,
+  "localVersion": null,
+  "installer": {
+    "type": "zip",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "26.11.16",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有官网直链。发布页 https://www.yishimei.cn/network/319.html 只给三个网盘链接（蓝奏云 / 夸克 / 百度），页面标注当前最新版本 DragonKMS v26.11.16；每次都要人工打开页面看版本号，再从网盘人工下载（需要提取码，可能需要客户端登录）。",
+    "resolver": {
+      "kind": "manual",
+      "url": "https://www.yishimei.cn/network/319.html"
+    }
+  },
+  "mirror": {
+    "strategy": "own_backup_required",
+    "ghProxyApplicable": false,
+    "note": "特殊项：无官方直链、只有网盘，任何镜像站都代理不了 → 必须由我们把安装包人工下载后备份到自己的 GitHub Release / GitLab Generic Package Registry，并在清单里固定 sha256。"
+  },
+  "sources": [
+    {
+      "id": "netdisk-lanzou",
+      "kind": "manual_netdisk",
+      "url": "https://wwbap.lanzout.com/b02f8rjkpi",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "note": "蓝奏云，提取码 8888",
+      "verified": { "at": "2027-01-01", "method": "page_parse", "status": null, "note": "链接出自发布页正文，未下载（需提取码）" }
+    },
+    {
+      "id": "netdisk-quark",
+      "kind": "manual_netdisk",
+      "url": "https://pan.quark.cn/s/0e0875c95624?pwd=bexx",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": true,
+      "note": "夸克网盘，提取码 bexx",
+      "verified": { "at": "2027-01-01", "method": "page_parse", "status": null }
+    },
+    {
+      "id": "netdisk-baidu",
+      "kind": "manual_netdisk",
+      "url": "https://pan.baidu.com/s/1K-Ur82wZbI7nlFPKFwdUwA?pwd=8888",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": true,
+      "note": "百度网盘，提取码 8888",
+      "verified": { "at": "2027-01-01", "method": "page_parse", "status": null }
+    }
+  ],
+  "backup": {
+    "required": true,
+    "why": "唯一一个「没有任何官方直链」的软件：必须人工下载后放进我们的 GitHub Release / GitLab 备份，并记录 sha256；升级也要人工重算。",
+    "targets": ["own_github_backup", "own_gitlab"]
+  },
+  "notes": "KMS 激活工具（激活 Windows 7~11 / Server 与 Office）。发布页自称无毒，但 Windows Defender 常误报（页面给了说明链接 https://www.yishimei.cn/computer/1440.html）；下载后要用最新版 WinRAR 解压。没有版本号规范（日期式 26.11.16），也没有官网/数字签名。合规提示：KMS 激活可能违反微软许可条款，FreshPC 收录时应在 UI 标注风险并默认不勾选。",
+  "ambiguities": ["唯一的「官方」来源是站长个人博客（亦是美网络），不是软件厂商官网。", "安装包是压缩包，里面是 exe，静默参数未知。"]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "potplayer",
+  "name": "PotPlayer",
+  "nameZh": "PotPlayer",
+  "userInput": "potplayer",
+  "vendor": "Kakao Corp. (DAUM)",
+  "officialSite": "https://potplayer.tv/",
+  "officialSiteAlt": "https://potplayer.daum.net/",
+  "downloadPage": "https://potplayer.tv/",
+  "wingetId": "Daum.PotPlayer",
+  "msstoreId": "XP8BSBGQW2DKS0",
+  "localVersion": null,
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "26.10.21.0",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官方页面（potplayer.tv）直接给的滚动链接：https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe（页面上的等价地址是 t1.kakaocdn.net 同路径；latest 目录名保证永远是最新版）。",
+    "resolver": {
+      "kind": "fixed",
+      "url": "https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 t1.daumcdn.net / t1.kakaocdn.net（Kakao CDN，非 GitHub），gh-proxy 不能代理；建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-daumcdn-64",
+      "kind": "official",
+      "url": "https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": "71374ce7f60136b8e8dd1618f736d37ccbefcc5875feb33650f9f8de0bba87e8",
+      "sizeBytes": 51257600,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "51257600 字节；sha256 来自 winget manifest 26.10.21.0" }
+    },
+    {
+      "id": "official-kakaocdn-64",
+      "kind": "official",
+      "url": "https://t1.kakaocdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 2,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "page_parse", "status": null, "note": "URL 出自 potplayer.tv 首页 HTML；本机网络连 t1.kakaocdn.net 被拒（daumcdn 可用）" }
+    },
+    {
+      "id": "official-daumcdn-32",
+      "kind": "official",
+      "url": "https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 3,
+      "enabled": false,
+      "note": "32 位版本"
+    },
+    {
+      "id": "official-daumcdn-arm64",
+      "kind": "official",
+      "url": "https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetupARM64.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 4,
+      "enabled": false,
+      "note": "ARM64 版本"
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方滚动直链；非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "官网域名两个：新版 https://potplayer.tv/（winget manifest 的 Publisher/Homepage 用它，本机可访问 200），旧版 https://potplayer.daum.net/（本机连不上）。winget 包是 Daum.PotPlayer。",
+  "ambiguities": ["官网到底是 daum.net 还是 .tv：winget 的 Publisher Url 是 potplayer.tv，Copyright 仍写 Daum Communications；两个都是官方的（.tv 是现在的国际站）。"]
+}

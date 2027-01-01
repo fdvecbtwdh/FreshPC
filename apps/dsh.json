@@ -1,0 +1,65 @@
+{
+  "id": "dsh",
+  "name": "DeepSeek Harness (DSH)",
+  "nameZh": "DeepSeek Harness 桌面端",
+  "userInput": "dsh",
+  "vendor": "杭州深度求索人工智能基础技术研究有限公司（DeepSeek）",
+  "officialSite": "https://www.deepseek.com/harness/",
+  "downloadPage": "https://www.deepseek.com/download/",
+  "wingetId": "DeepSeek.DeepSeekHarnessDesktop",
+  "msstoreId": "XP99BNLG8LSJT0",
+  "localVersion": "0.2.2-rc.5",
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": null,
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "官网页面直接给滚动链接：https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe（没有版本号，实测 200，313306880 字节；首页 harness 页与 deepseek.com/download 都链它）。GitHub 仓库 deepseek-ai/deepseek-harness 只有源码/发布说明，没有 Windows 安装包资产，所以 GitHub 镜像代理不了安装包。",
+    "resolver": {
+      "kind": "fixed",
+      "url": "https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方滚动直链在 download.deepseek.com（非 GitHub），gh-proxy 不能代理；官方直链国内可直连，建议自建备份兜底（~300MB）。"
+  },
+  "sources": [
+    {
+      "id": "official-rolling",
+      "kind": "official",
+      "url": "https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 313306880,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "313306880 字节；链接来自 https://www.deepseek.com/harness/ 页面 HTML" }
+    },
+    {
+      "id": "official-release-channel",
+      "kind": "official",
+      "url": "https://download.deepseek.com/dsh-desk/bin/win-x64/deepseek-harness-0.1.7-rc.1.20260924.1-win-x64.exe",
+      "template": "https://download.deepseek.com/dsh-desk/bin/win-x64/deepseek-harness-{VERSION}-win-x64.exe",
+      "versioned": true,
+      "sha256": "ffa8a639a6db70a31a4b00933cb548703a332f4cc7d2b7165bc8a0ba11419df1",
+      "sizeBytes": 322049488,
+      "priority": 2,
+      "enabled": false,
+      "note": "winget 包 DeepSeek.DeepSeekHarness（moniker dsh）用的稳定通道版本化 URL，版本 0.1.7-rc.1；另有 develop 通道 .../win-x64/develop/deepseek-harness-0.4.1-alpha.1-win-x64.exe（DeepSeek.DeepSeekHarnessDesktop）。"
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方滚动直链（国内可直连）；非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "winget 里同名包有两个：DeepSeek.DeepSeekHarnessDesktop（0.4.1-alpha.1，develop 通道）与 DeepSeek.DeepSeekHarness（0.1.7-rc.1，moniker dsh）。本机装的是 0.2.2-rc.5，和 winget 两个都不完全对应，说明官方版本号迭代快、winget 更新滞后。官方 GitHub（deepseek-ai/deepseek-harness）只发 tag 没有安装包资产。DSH 默认端口：desktop 19387 / web 3080。",
+  "ambiguities": ["winget 有两个 DeepSeek Harness 包，哪个是「主包」待定；官方滚动链接才是正路。", "「dsh」是 CLI 的 moniker，桌面端叫 DeepSeek Harness。"]
+}

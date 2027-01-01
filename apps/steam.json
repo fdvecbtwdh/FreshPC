@@ -1,0 +1,89 @@
+{
+  "id": "steam",
+  "name": "Steam",
+  "nameZh": "Steam",
+  "userInput": "steam",
+  "vendor": "Valve Corporation",
+  "officialSite": "https://store.steampowered.com/about/",
+  "downloadPage": "https://store.steampowered.com/about/",
+  "wingetId": "Valve.Steam",
+  "msstoreId": null,
+  "localVersion": null,
+  "installer": {
+    "type": "nullsoft",
+    "silentArgs": "/S",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2.10.91.91",
+    "observedAt": "2027-01-01",
+    "rollingUrl": true,
+    "howToResolve": "Valve 官方 CDN 上是固定文件名的滚动链接：https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe（等价镜像还有 cdn.fastly.steamstatic.com / cdn.cloudflare.steamstatic.com / steamcdn-a.akamaihd.net 的同路径）。store.steampowered.com 的「安装 Steam」按钮就指向这个文件。",
+    "resolver": {
+      "kind": "fixed",
+      "url": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方 CDN（非 GitHub），gh-proxy 不能代理；Steam 自身有 Steam 国内 CDN，可直连。建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-akamai",
+      "kind": "official",
+      "url": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": "7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb",
+      "sizeBytes": 2380800,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200 }
+    },
+    {
+      "id": "official-fastly",
+      "kind": "official",
+      "url": "https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 2380800,
+      "priority": 2,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200 }
+    },
+    {
+      "id": "official-cloudflare",
+      "kind": "official",
+      "url": "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 2380800,
+      "priority": 3,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200 }
+    },
+    {
+      "id": "official-akamaihd",
+      "kind": "official",
+      "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": 2380800,
+      "priority": 4,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200 }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "官方 CDN 滚动直链可直连；不强制自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "winget 的 manifest 用的就是 cdn.akamai.steamstatic.com/.../SteamSetup.exe（同一个滚动 URL），SHA256 是抓取那一刻的值。本机网络访问 store.steampowered.com 超时，所以官方页面本身没能实测 200，但四个 Valve CDN 镜像都实测 200 且大小一致（2380800 字节）。",
+  "ambiguities": []
+}

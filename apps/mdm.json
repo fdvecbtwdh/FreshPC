@@ -1,0 +1,78 @@
+{
+  "id": "mdm",
+  "name": "Mister Download Manager (MDM)",
+  "nameZh": "Mister Download Manager（MDM）",
+  "userInput": "mdm下载器",
+  "vendor": "Ahmed Nefzaoui",
+  "officialSite": "https://misterdownloadmanager.com/zh-hans/",
+  "downloadPage": "https://misterdownloadmanager.com/zh-hans/",
+  "wingetId": "AhmedNefzaoui.MisterDownloadManager",
+  "msstoreId": null,
+  "localVersion": "0.6.1",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "0.6.1",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "资产名带版本号（MisterDownloadManager-<ver>-setup.exe），没有固定名滚动直链。取最新：GitHub API releases/latest 拿 tag_name + assets；资产里还有 SHA256SUMS.txt 和 .sig 可直接当校验源。仓库没有 latest.yml。",
+    "resolver": {
+      "kind": "github_latest_asset",
+      "url": "https://api.github.com/repos/anefzaoui/misterdownloadmanager/releases/latest",
+      "assetPattern": "MisterDownloadManager-{VERSION}-setup.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "upstream_mirror",
+    "ghProxyApplicable": true,
+    "note": "上游是 GitHub Releases，gh-proxy 前缀镜像可代理下载，不需要自建备份。"
+  },
+  "sources": [
+    {
+      "id": "github-release",
+      "kind": "github_release",
+      "url": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.6.1/MisterDownloadManager-0.6.1-setup.exe",
+      "template": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v{VERSION}/MisterDownloadManager-{VERSION}-setup.exe",
+      "versioned": true,
+      "sha256": "f459d0f181af30eeff4e6d21de6fc1f7a16a0ee0714e7953e48ed53c8a863e37",
+      "sizeBytes": 34004676,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD(releases/latest)", "status": 200, "note": "releases/latest/download/MisterDownloadManager-0.6.1-setup.exe -> release-assets.githubusercontent.com，34004676 字节" }
+    },
+    {
+      "id": "github-sha256sums",
+      "kind": "github_release",
+      "url": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.6.1/SHA256SUMS.txt",
+      "template": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v{VERSION}/SHA256SUMS.txt",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 5809,
+      "priority": 2,
+      "enabled": false,
+      "note": "官方校验清单，另有 .sig 签名文件"
+    },
+    {
+      "id": "github-portable",
+      "kind": "github_release",
+      "url": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.6.1/MisterDownloadManager-0.6.1-portable.zip",
+      "template": "https://github.com/anefzaoui/misterdownloadmanager/releases/download/v{VERSION}/MisterDownloadManager-{VERSION}-portable.zip",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 41622530,
+      "priority": 3,
+      "enabled": false,
+      "note": "便携版（还有 -x64.zip / -win7-x64.zip / -arm64.zip 变体）"
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "上游 GitHub Releases + gh-proxy 可镜像，按规则不备份。",
+    "targets": []
+  },
+  "notes": "装前依赖 Microsoft.VCRedist.2015+.x64（winget manifest 里写的依赖）。仓库里 release 资产很多（含 android/linux/macos/symbols），FreshPC 只取 windows x64 setup。",
+  "ambiguities": ["官方安装器文件名里的 x64/x86 区分：-setup.exe 是默认（x64），-setup-x86.exe 是 32 位。"]
+}

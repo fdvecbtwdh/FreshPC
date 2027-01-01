@@ -1,0 +1,54 @@
+{
+  "id": "audiorelay",
+  "name": "AudioRelay",
+  "nameZh": "AudioRelay",
+  "userInput": "audiorelay",
+  "vendor": "Asapha Halifa",
+  "officialSite": "https://audiorelay.net/",
+  "downloadPage": "https://audiorelay.net/downloads",
+  "wingetId": "AsaphaHalifa.AudioRelay",
+  "msstoreId": null,
+  "localVersion": "0.27.5",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "0.27.5",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有不带版本号的固定 URL（官网下载页直接链 audiorelay-<ver>.exe）。最新版从 https://audiorelay.net/downloads 页面抓链接，或读 winget manifest AsaphaHalifa.AudioRelay。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://audiorelay.net/downloads",
+      "match": "https://dl\\.audiorelay\\.net/setups/windows/audiorelay-([0-9.]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 dl.audiorelay.net（非 GitHub），gh-proxy 不能代理；建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-dl",
+      "kind": "official",
+      "url": "https://dl.audiorelay.net/setups/windows/audiorelay-0.27.5.exe",
+      "template": "https://dl.audiorelay.net/setups/windows/audiorelay-{VERSION}.exe",
+      "versioned": true,
+      "sha256": "ef4b2398d492a12ee25d25917b725294523b97bb6e532bed1a3e5ff020d6368f",
+      "sizeBytes": 71536752,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "71536752 字节；sha256 来自 winget manifest 0.27.5" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链；非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "这个软件上游很久没更新：winget manifest 的 ReleaseDate 是 2023-04-02，官网下载页也还是 0.27.5。安装包很大（71MB），Freeware。",
+  "ambiguities": []
+}

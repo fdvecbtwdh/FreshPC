@@ -1,0 +1,67 @@
+{
+  "id": "sunlogin",
+  "name": "Sunlogin Remote Control (AweSun)",
+  "nameZh": "向日葵远程控制",
+  "userInput": "向日葵远程控制",
+  "vendor": "上海贝锐信息科技股份有限公司 (Oray)",
+  "officialSite": "https://sunlogin.oray.com/",
+  "downloadPage": "https://sunlogin.oray.com/download/",
+  "wingetId": null,
+  "msstoreId": null,
+  "localVersion": "16.5.0.30905",
+  "installer": {
+    "type": "exe",
+    "silentArgs": null,
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "16.8.0.34767",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "下载页的按钮由官方 JSON 接口给出最新版：GET https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1 → {versionno, downloadurl, md5, size}。当前返回 16.8.0.34767，downloadurl = https://dl.oray.com/sl/windows/AweSun_16.8.0.34767_x64.exe。dl.oray.com 上没有不带版本号的固定文件名（AweSun_x64.exe 404）。",
+    "resolver": {
+      "kind": "vendor_api",
+      "url": "https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1",
+      "jsonField": "downloadurl",
+      "versionField": "versionno"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 dl.oray.com（国内 CDN，非 GitHub），gh-proxy 不能代理；建议自建备份兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-dl",
+      "kind": "official",
+      "url": "https://dl.oray.com/sl/windows/AweSun_16.8.0.34767_x64.exe",
+      "template": "https://dl.oray.com/sl/windows/AweSun_{VERSION}_x64.exe",
+      "versioned": true,
+      "sha256": null,
+      "sizeBytes": 101069760,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200, "note": "101069760 字节；版本号来自官方 API" }
+    },
+    {
+      "id": "official-api",
+      "kind": "official_api",
+      "url": "https://client-api.oray.com/softwares/SUNLOGIN_X_WINDOWS?x64=1",
+      "template": null,
+      "versioned": false,
+      "sha256": null,
+      "sizeBytes": null,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "GET", "status": 200, "note": "返回 versionname「向日葵16.8.0.34767 for Windows（64位）」、md5 841C123810222F1443E02C2DAF997E55、downloadurl" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有官方直链 + 官方版本接口；非 GitHub 不可镜像，建议自建备份。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "winget 没有向日葵/Sunlogin/Oray 的包（winget search Sunlogin / Oray / AweSun 均无）。本机安装目录 C:\\Program Files\\Oray\\AweSun，安装包文件名就是 AweSun_<ver>_x64.exe（国际版 AweSun 与国内版向日葵共用同一安装包）。下载页 JS 里另外引用了 client-webapi.oray.com/softwares/<id>，但本机实测 404，能用的接口是 client-api.oray.com。官方 API 还返回 md5（可用作简单校验）。",
+  "ambiguities": ["向日葵国内版页面主推「向日葵16」，接口 key 仍叫 SUNLOGIN_X_WINDOWS。", "接口返回的版本（16.8.0.34767）比本机已装（16.5.0.30905）新，说明本机是稍旧的版本。"]
+}

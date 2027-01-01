@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-01",
+  "note": "FreshPC 程序列表索引。一程序一文件：apps/<id>.json，本文件只列索引；客户端每次启动从 main 拉本文件做列表更新（失败保留本地缓存，用户可关闭自动更新）。",
+  "apps": [
+    { "id": "radmin-vpn", "name": "Radmin VPN", "nameZh": "Radmin VPN", "userInput": "radminlan", "file": "apps/radmin-vpn.json", "wingetId": "Famatech.RadminVPN", "installerType": "inno", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "huorong", "name": "Huorong Security", "nameZh": "火绒安全软件", "userInput": "火绒", "file": "apps/huorong.json", "wingetId": null, "installerType": "exe", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": true },
+    { "id": "steam", "name": "Steam", "nameZh": "Steam", "userInput": "steam", "file": "apps/steam.json", "wingetId": "Valve.Steam", "installerType": "nullsoft", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": true },
+    { "id": "opencode", "name": "OpenCode", "nameZh": "OpenCode", "userInput": "opencode", "file": "apps/opencode.json", "wingetId": "Anomaly.OpenCode.Desktop", "installerType": "exe", "mirrorStrategy": "upstream_mirror", "backupRequired": false, "rollingUrl": true },
+    { "id": "clash-party", "name": "Clash Party", "nameZh": "Clash Party", "userInput": "clash", "file": "apps/clash-party.json", "wingetId": "Mihomo-Party.Clash-Party", "installerType": "nullsoft", "mirrorStrategy": "upstream_mirror", "backupRequired": false, "rollingUrl": false },
+    { "id": "sunlogin", "name": "Sunlogin Remote Control (AweSun)", "nameZh": "向日葵远程控制", "userInput": "向日葵远程控制", "file": "apps/sunlogin.json", "wingetId": null, "installerType": "exe", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "pdfgear", "name": "PDFgear", "nameZh": "PDFgear", "userInput": "pdfgear", "file": "apps/pdfgear.json", "wingetId": "PDFgear.PDFgear", "installerType": "inno", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "dragonkms", "name": "DragonKMS", "nameZh": "DragonKMS 神龙版", "userInput": "https://www.yishimei.cn/network/319.html", "file": "apps/dragonkms.json", "wingetId": null, "installerType": "zip", "mirrorStrategy": "own_backup_required", "backupRequired": true, "rollingUrl": false },
+    { "id": "mdm", "name": "Mister Download Manager (MDM)", "nameZh": "Mister Download Manager", "userInput": "mdm下载器", "file": "apps/mdm.json", "wingetId": "AhmedNefzaoui.MisterDownloadManager", "installerType": "inno", "mirrorStrategy": "upstream_mirror", "backupRequired": false, "rollingUrl": false },
+    { "id": "dsh", "name": "DeepSeek Harness (DSH)", "nameZh": "DeepSeek Harness 桌面端", "userInput": "dsh", "file": "apps/dsh.json", "wingetId": "DeepSeek.DeepSeekHarnessDesktop", "installerType": "nullsoft", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": true },
+    { "id": "nvidia-app", "name": "NVIDIA App", "nameZh": "NVIDIA App", "userInput": "NVIDIA app", "file": "apps/nvidia-app.json", "wingetId": null, "installerType": "exe", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "epic-games", "name": "Epic Games Launcher", "nameZh": "Epic Games 启动器", "userInput": "epic", "file": "apps/epic-games.json", "wingetId": "EpicGames.EpicGamesLauncher", "installerType": "wix", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "audiorelay", "name": "AudioRelay", "nameZh": "AudioRelay", "userInput": "audiorelay", "file": "apps/audiorelay.json", "wingetId": "AsaphaHalifa.AudioRelay", "installerType": "inno", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": false },
+    { "id": "potplayer", "name": "PotPlayer", "nameZh": "PotPlayer", "userInput": "potplayer", "file": "apps/potplayer.json", "wingetId": "Daum.PotPlayer", "installerType": "nullsoft", "mirrorStrategy": "official_direct", "backupRequired": false, "rollingUrl": true }
+  ]
+}

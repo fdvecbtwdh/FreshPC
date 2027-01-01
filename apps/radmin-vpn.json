@@ -1,0 +1,67 @@
+{
+  "id": "radmin-vpn",
+  "name": "Radmin VPN",
+  "nameZh": "Radmin VPN",
+  "userInput": "radminlan",
+  "vendor": "Famatech Corp.",
+  "officialSite": "https://www.radmin-vpn.com/",
+  "officialSiteZh": "https://www.radmin-vpn.com/cn/",
+  "downloadPage": "https://www.radmin.com/download/",
+  "wingetId": "Famatech.RadminVPN",
+  "msstoreId": null,
+  "localVersion": "2.1.2",
+  "installer": {
+    "type": "inno",
+    "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+    "silentArgsVerified": false
+  },
+  "latest": {
+    "observedVersion": "2.1.4952.2",
+    "observedAt": "2027-01-01",
+    "rollingUrl": false,
+    "howToResolve": "没有固定名字的滚动直链（Radmin_VPN.exe 返回 404）。最新版本号 + 版本化 URL 从 https://www.radmin.com/download/ 页面 HTML 里抓（页面会直接给出当前版 Radmin_VPN_<ver>.exe），或读 winget manifest Famatech.RadminVPN 的最新版本目录。",
+    "resolver": {
+      "kind": "scrape_page",
+      "url": "https://www.radmin.com/download/",
+      "match": "https://download\\.radmin(?:-vpn)?\\.com/download/files/Radmin_VPN_([0-9.]+)\\.exe"
+    }
+  },
+  "mirror": {
+    "strategy": "official_direct",
+    "ghProxyApplicable": false,
+    "note": "官方直链在 download.radmin.com / download.radmin-vpn.com（非 GitHub），gh-proxy 前缀镜像不能代理；官方直链本机直连可用，建议仍自建一份仓库备份作兜底。"
+  },
+  "sources": [
+    {
+      "id": "official-radmin-com",
+      "kind": "official",
+      "url": "https://download.radmin.com/download/files/Radmin_VPN_2.1.4952.2.exe",
+      "template": "https://download.radmin.com/download/files/Radmin_VPN_{VERSION}.exe",
+      "versioned": true,
+      "sha256": "717a87141fd703bb58bb730d3282e31055bf4ea9c319177ade9b793974a7d5a4",
+      "sizeBytes": 55371080,
+      "priority": 1,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "HEAD", "status": 200 }
+    },
+    {
+      "id": "official-radmin-vpn-com",
+      "kind": "official",
+      "url": "https://download.radmin-vpn.com/download/files/Radmin_VPN_2.1.4952.2.exe",
+      "template": "https://download.radmin-vpn.com/download/files/Radmin_VPN_{VERSION}.exe",
+      "versioned": true,
+      "sha256": "717a87141fd703bb58bb730d3282e31055bf4ea9c319177ade9b793974a7d5a4",
+      "sizeBytes": 55371080,
+      "priority": 2,
+      "enabled": true,
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "本机网络连不上 *.radmin-vpn.com（连接被拒），URL 与 winget manifest / 官网 download 页给出的完全相同" }
+    }
+  ],
+  "backup": {
+    "required": false,
+    "why": "有可用的官方直链（只是不可被 gh-proxy 镜像），按新规则不强制自建备份；建议留一份兜底。",
+    "targets": ["own_github_backup"]
+  },
+  "notes": "Famatech 未改名：控制类产品是 Radmin（radmin.com），虚拟局域网产品是 Radmin VPN（radmin-vpn.com，radmin.com 首页也链过去）。安装时需要管理员权限注册虚拟网卡（Famatech Radmin VPN Ethernet Adapter）。",
+  "ambiguities": ["用户叫 radminlan，实际是 Radmin VPN（不是旧版 Hamachi / 也不是 Radmin 远程控制）。"]
+}
