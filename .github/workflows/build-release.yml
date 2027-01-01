@@ -1,4 +1,4 @@
-﻿name: Build & Release
+name: Build & Release
 
 # Every push to main builds the single-file portable exe and publishes a new
 # GitHub Release that acts as the update source for the app itself
@@ -22,6 +22,8 @@ env:
 jobs:
   build-release:
     runs-on: windows-latest
+    # Only publish from main (workflow_dispatch can be started on any branch).
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -110,7 +112,9 @@ jobs:
               [ordered]@{ name = 'FreshPC.exe'; sha256 = $hash; size = $size }
             )
           }
-          $latest | ConvertTo-Json -Depth 5 | Set-Content -Path "$dir/latest.json" -Encoding utf8
+          # UTF-8 without BOM so any JSON parser (and rust incl. BOM-less serde_json) is happy.
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [IO.File]::WriteAllText((Join-Path $PWD "$dir/latest.json"), ($latest | ConvertTo-Json -Depth 5), $utf8NoBom)
           "sha256=$hash" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
           "size=$size" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
           Get-ChildItem $dir | ForEach-Object { Write-Host "$($_.Name) $($_.Length) bytes" }
@@ -132,7 +136,11 @@ jobs:
           # publishing idempotent: drop any existing release/tag with this name.
           gh release delete $env:TAG --repo $env:REPO --yes --cleanup-tag 2>$null | Out-Null
           $remoteTag = git ls-remote --tags origin "refs/tags/$env:TAG"
-          if ($remoteTag) { git push origin ":refs/tags/$env:TAG" | Out-Null }
+          if ($LASTEXITCODE -ne 0) { throw "git ls-remote failed ($LASTEXITCODE)" }
+          if ($remoteTag) {
+            git push origin ":refs/tags/$env:TAG" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "failed to delete existing remote tag $env:TAG" }
+          }
           if (Test-Path ".git/refs/tags/$env:TAG") { git tag -d $env:TAG | Out-Null }
 
           $notesFile = 'dist-release/release-notes.md'
@@ -163,16 +171,36 @@ jobs:
           SHA256: ${{ steps.package.outputs.sha256 }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $rel = gh release view $env:TAG --repo $env:REPO --json tagName,isLatest,url,assets | ConvertFrom-Json
+          $rel = gh release view $env:TAG --repo $env:REPO --json tagName,url,assets | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "gh release view failed ($LASTEXITCODE)" }
           if ($rel.tagName -ne $env:TAG) { throw "tag mismatch: $($rel.tagName)" }
-          if (-not $rel.isLatest) { throw "release $env:TAG is not marked latest" }
           $names = @($rel.assets | ForEach-Object { $_.name })
           foreach ($want in @('FreshPC.exe', 'FreshPC.exe.sha256', 'latest.json')) {
             if ($names -notcontains $want) { throw "release asset missing: $want (have: $($names -join ', '))" }
           }
-          # Same endpoint selfupdate.rs uses for check_self_update().
-          $api = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:REPO/releases/latest" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'freshpc-ci' }
-          if ($api.tag_name -ne $env:TAG) { throw "releases/latest returned $($api.tag_name), expected $env:TAG" }
+          # isLatest is only exposed by `gh release list`.
+          $list = gh release list --repo $env:REPO --json tagName,isLatest --limit 30 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "gh release list failed ($LASTEXITCODE)" }
+          $mine = @($list) | Where-Object { $_.tagName -eq $env:TAG } | Select-Object -First 1
+          if (-not $mine) { throw "release $env:TAG not found in release list" }
+          if (-not $mine.isLatest) { throw "release $env:TAG is not marked latest" }
+          # Same endpoint selfupdate.rs uses for check_self_update(). Its response
+          # is CDN-cached for up to ~60s, so poll until it reports our tag.
+          $api = $null
+          for ($i = 0; $i -lt 12; $i++) {
+            try {
+              $resp = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:REPO/releases/latest" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; 'User-Agent' = 'freshpc-ci' } -ErrorAction Stop
+              if ($resp.tag_name -eq $env:TAG) { $api = $resp; break }
+              Write-Host "releases/latest still reports '$($resp.tag_name)', retrying"
+            } catch {
+              Write-Host "releases/latest request failed: $($_.Exception.Message); retrying"
+            }
+            Start-Sleep -Seconds 10
+          }
+          if (-not $api) { throw "releases/latest did not report $env:TAG within 120s" }
           $exeAsset = @($api.assets) | Where-Object { $_.name -eq 'FreshPC.exe' } | Select-Object -First 1
-          if (-not $exeAsset) { throw "releases/latest has no FreshPC.exe" }
-          Write-Host "OK $($rel.url) latest=$($api.tag_name) exe=$($exeAsset.size) bytes"
+          if (-not $exeAsset) { throw "releases/latest has no FreshPC.exe asset" }
+          if ($exeAsset.digest -and ($exeAsset.digest -ne "sha256:$env:SHA256")) {
+            throw "asset digest mismatch: api=$($exeAsset.digest) local=sha256:$env:SHA256"
+          }
+          Write-Host "OK $($rel.url) latest=$($api.tag_name) exe=$($exeAsset.size) bytes digest=$($exeAsset.digest)"
