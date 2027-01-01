@@ -2,7 +2,20 @@
 
 Windows 新电脑「快速装机」工具：把常用软件一次性装好。**单文件便携 exe，双击即用**，界面做 Fluent 观感。
 
-状态：**调研中（尚未开工）**。
+状态：**开发中** —— Tauri 2 项目骨架 + Rust 后端核心（列表/镜像/解析/测速/下载/安装/设置/自身更新检查）已完成，前端 UI 与 CI 下一步。接口与数据目录见 [docs/dev.md](docs/dev.md)。
+
+## 构建与运行
+
+```sh
+npm install
+npm run tauri build     # 产物：src-tauri/target/release/freshpc.exe（单文件便携 exe，前端资源内嵌）
+npm run tauri dev       # 开发模式
+cd src-tauri && cargo test   # 单元测试（不联网）
+```
+
+- 前置：Node 20+、Rust stable（MSVC 工具链）+ Visual Studio Build Tools（VC + Windows SDK）；全新机器折腾 Rust 的步骤见 [docs/dev.md](docs/dev.md) §1。
+- **产物**：`src-tauri/target/release/freshpc.exe`（3,411,968 字节 ≈ 3.25 MB；`bundle.active=false`，只出 exe 不出安装器，本轮实测 `npm run tauri build` 退出码 0）。
+- 运行期数据都在 `%APPDATA%\FreshPC\`（设置、列表缓存、下载缓存），详见 [docs/dev.md](docs/dev.md) §3。
 
 ## 目标（需求）
 
@@ -50,8 +63,9 @@ Windows 新电脑「快速装机」工具：把常用软件一次性装好。**�
 - 新的单文件 exe 作为我们仓库 GitHub Release 的资产发布。
 - 仓库配置 **GitHub Actions CI**：每次 push 到 `main` 自动构建并发布新的 Release（版本号 / 标签方案待定，可参考 SteamLAN 的 `latest.json` 做法）。
 
-## 调研文档
+## 文档
 
+- [开发文档](docs/dev.md) —— Tauri 2 骨架、构建产物路径、数据目录、`mirrors.json` 结构、Tauri 命令与事件清单、TODO
 - [UI 技术栈调研](docs/research-ui.md) —— Magpie 实际用的是 WinUI 2.8 + XAML Islands；WinUI 3 体积大；Tauri 2 / Avalonia / WPF 对比与推荐
 - [下载源与镜像 / 测速调研](docs/research-sources.md) —— 官方最新直链、GitHub Release 备份限制、gh-proxy / GitLab 镜像现状、Range 测速与回退、配置结构
 - [装机软件清单（标准化名 + 官方下载源）](docs/apps.md) —— 14 个软件的官方名、官网、官方最新直链或获取方式、winget ID、安装器/静默参数、镜像与备份归属；数据在 `apps/`

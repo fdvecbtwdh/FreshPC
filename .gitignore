@@ -4,6 +4,9 @@ out/
 dist/
 bin/
 obj/
+node_modules/
+src-tauri/target/
+src-tauri/gen/
 *.pdb
 *.log
 

@@ -1,0 +1,45 @@
+[package]
+name = "freshpc"
+version = "0.1.0"
+description = "FreshPC - Windows 新电脑快速装机工具"
+authors = ["fdvecbtwdh"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "freshpc_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", default-features = false, features = [
+  "wry",
+  "compression",
+  "common-controls-v6",
+  "dynamic-acl",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "stream"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "time", "sync"] }
+futures-util = "0.3"
+sha2 = "0.10"
+hex = "0.4"
+url = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_UI_Shell",
+  "Win32_System_Threading",
+  "Win32_System_Registry",
+] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "z"
+strip = true

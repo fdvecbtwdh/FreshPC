@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-01",
+  "note": "FreshPC 镜像与仓库地址配置。客户端启动/检查更新时从仓库 main 拉取本文件的最新版（失败保留缓存，再失败用 exe 内置的这份默认值）。",
+  "repo": {
+    "owner": "fdvecbtwdh",
+    "name": "FreshPC",
+    "branch": "main",
+    "appsIndexPath": "apps/index.json",
+    "appsDir": "apps/",
+    "mirrorsPath": "mirrors.json"
+  },
+  "raw_cdns": [
+    {
+      "id": "raw-github",
+      "kind": "github_raw",
+      "urlTemplate": "https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 1,
+      "note": "官方 raw，优先；国内可能连不通，会按超时回退到下面的镜像。"
+    },
+    {
+      "id": "jsdelivr",
+      "kind": "jsdelivr_repo",
+      "urlTemplate": "https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 2,
+      "note": "只代理 Git 仓库文件（JSON 小文件），不能代理 Release 资产。"
+    },
+    {
+      "id": "gh-proxy",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://gh-proxy.com/{URL}",
+      "targetTemplate": "https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 3
+    },
+    {
+      "id": "gh-proxy-org",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://gh-proxy.org/{URL}",
+      "targetTemplate": "https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 4
+    },
+    {
+      "id": "v4-gh-proxy-org",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://v4.gh-proxy.org/{URL}",
+      "targetTemplate": "https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 5
+    },
+    {
+      "id": "fastgit",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://fastgit.cc/{URL}",
+      "targetTemplate": "https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{PATH}",
+      "enabled": true,
+      "priority": 6
+    }
+  ],
+  "prefix_mirrors": [
+    {
+      "id": "gh-proxy",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://gh-proxy.com/{URL}",
+      "enabled": true,
+      "priority": 1,
+      "note": "2026-12 社区实测可用；前缀 + 完整 GitHub URL。"
+    },
+    {
+      "id": "gh-proxy-org",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://gh-proxy.org/{URL}",
+      "enabled": true,
+      "priority": 2
+    },
+    {
+      "id": "v4-gh-proxy-org",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://v4.gh-proxy.org/{URL}",
+      "enabled": true,
+      "priority": 3
+    },
+    {
+      "id": "gh-proxy-ednovas",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://github.ednovas.xyz/{URL}",
+      "enabled": true,
+      "priority": 4
+    },
+    {
+      "id": "gh-proxy-tvv",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://tvv.tw/{URL}",
+      "enabled": true,
+      "priority": 5
+    },
+    {
+      "id": "fastgit",
+      "kind": "gh_proxy_prefix",
+      "urlTemplate": "https://fastgit.cc/{URL}",
+      "enabled": true,
+      "priority": 6
+    }
+  ],
+  "gitlab": {
+    "enabled": false,
+    "projectId": null,
+    "baseUrl": null,
+    "urlTemplate": "{BASE}/{NAME}/{VERSION}/{FILE}",
+    "note": "预留：GitLab Generic Package Registry 兜底（上传 PUT /projects/:id/packages/generic/:name/:version/:file，匿名 GET）。目前未配置项目，enabled=false。"
+  },
+  "official_repo": {
+    "github": "fdvecbtwdh/FreshPC",
+    "releasesApi": "https://api.github.com/repos/fdvecbtwdh/FreshPC/releases/latest",
+    "releasesLatestPage": "https://github.com/fdvecbtwdh/FreshPC/releases/latest"
+  },
+  "speedTest": {
+    "rangeBytes": 262144,
+    "rangeHeader": "bytes=0-262143",
+    "windowMs": 3000,
+    "minSpeedBytesPerSec": 102400,
+    "consecutiveLowWindows": 2,
+    "note": "Range 256KB 抽样，只认 206；2–3s 窗口；连续 2 次低于 100KB/s 切下一个源。"
+  }
+}

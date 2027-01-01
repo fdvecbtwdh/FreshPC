@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  background: #f3f3f3;
+  color: #1a1a1a;
+}
+main {
+  padding: 24px;
+}
+pre {
+  white-space: pre-wrap;
+}
