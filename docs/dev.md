@@ -192,7 +192,11 @@ src-tauri/
 - `check_self_update()`：`GET https://api.github.com/repos/fdvecbtwdh/FreshPC/releases/latest`（直连 + 前缀镜像回退）；
   失败回退 `https://github.com/fdvecbtwdh/FreshPC/releases/latest` 页面（跟重定向拿 tag，此时 `assets` 为空）。
   返回 `SelfUpdateInfo { currentVersion, latestVersion, updateAvailable, releaseUrl, releaseName, publishedAt, notes, assets[], checkedVia, errors[] }`。
-  版本比较：按数字段比较（去前导 `v`，忽略 `-预发布` 后缀）。
+  版本比较：按数字段比较（去前导 `v`，忽略 `-预发布` 后缀；缺的段按 0，所以 `0.1.0.7 > 0.1.0`、`0.1.0.7 == 0.1.0.7`、`0.1.0.8 > 0.1.0.7`）。
+- `current_version()`（exe 自报版本，`currentVersion` 与自更新请求的 `User-Agent` 都用它）：
+  - CI 发版构建：`.github/workflows/build-release.yml` 在 `tauri build` 前注入 `FRESHPC_BUILD_VERSION=<tauri.conf.json version>.<GITHUB_RUN_NUMBER>`（例 `0.1.0.7`，与 release tag 去掉 `v` 相等），`option_env!("FRESHPC_BUILD_VERSION")` 编译期写进 exe → 装好最新 release 后 `check_self_update()` 不再报「有更新」。
+  - 本地 dev 构建（未设该环境变量）：回退 `CARGO_PKG_VERSION`（`0.1.0`），看到任何 `v0.1.0.N` release 都算有更新。
+  - `src-tauri/build.rs` 校验该变量（必须是 `X.Y.Z` 或 `X.Y.Z.N` 的纯数字段，否则构建失败）并输出 `cargo:rerun-if-env-changed=FRESHPC_BUILD_VERSION`（避免缓存的 target 复用旧版本字符串）。`Cargo.toml` / `tauri.conf.json` 保持 `0.1.0` 不动（Cargo 不认 4 段 semver，`tauri.conf.json` 是 tag 的 base）。
 - `download_self_update(asset?)`：选 release 里的 exe 资产（默认优先名字含 FreshPC 的 `.exe`），走直连 + 前缀镜像回退，流式下到 `%APPDATA%\FreshPC\cache\updates\<name>`，进度事件 `selfupdate://progress`（`{stage, url, downloaded, total, speedBps, percent, message}`）。
   - release 资产带 `digest`（`sha256:<hex>`）就校验，不匹配直接丢弃；没有则 `verified=null`（未校验）。同一时间只允许一个自更新下载。
   - 返回的 `todo` 字段现在只是提示「已下载到 filePath，调用 apply_self_update」。
@@ -268,6 +272,14 @@ src-tauri/
   - 回滚路径：预置 `<target>.new` 目录让复制失败 → target 恢复成旧文件内容、helper 退出码 5、`apply.log` 写明「已回滚到旧版本」。
   - 未验证：`apply_self_update` Tauri 命令（invoke + 0.6s 后退出）在真实 UI 里的调用（前端还没做）；跨「旧版本没有 helper 逻辑」的历史版本升级。
 - 独立 reviewer 子代理审查后补的加固：`apply_self_update` 进程内互斥 + 助手 `apply.lock` 文件锁（防并发替换/多实例）、只允许 `cache\updates\` 下的文件（拒绝任意 exe 当助手/覆盖自身）、`OpenProcess` 失败区分「pid 不存在」与其它错误（不再误判已退出）、替换重试窗口 4s→10s、winget installer.yaml 按块解析并优先 `x64`（URL 与 SHA256 同块）、`pick_latest_update_exe` 优先含 `FreshPC` 的文件名。
+
+**2027-01-01 补：exe 内嵌真实构建版本（修掉「永远有更新」）**
+
+- 做法：`selfupdate.rs::current_version()` 用 `option_env!("FRESHPC_BUILD_VERSION")`（未设/空则回退 `env!("CARGO_PKG_VERSION")`）；`check_self_update()` 的 `current` 和自更新 `User-Agent` 改用它；`build.rs` 校验该环境变量格式（`X.Y.Z` 或 `X.Y.Z.N`）并 `rerun-if-env-changed`；CI 把「算版本 / tag」挪到 build 之前，build 步骤注入 `FRESHPC_BUILD_VERSION=<version>`，打包步骤校验 exe 字节里内嵌了 `version`。`Cargo.toml` / `tauri.conf.json` 仍是 `0.1.0`。
+- `cargo test`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`，未设 `FRESHPC_BUILD_VERSION`）：**56 passed, 0 failed, 6 ignored**（exit 0）。新增 `selfupdate::tests::version_comparison_four_segments`、`selfupdate::tests::current_version_matches_build_env_or_cargo_pkg_version`。
+- `FRESHPC_BUILD_VERSION=0.1.0.7 cargo test selfupdate::`：**14 passed, 0 failed**（exit 0），`current_version()` 断言等于 `0.1.0.7`；`0.1.0.7` 自检同版 `updateAvailable=false`、`0.1.0.8` 才算更新。
+- `FRESHPC_BUILD_VERSION=abc cargo check`：exit 101，build.rs 报 `FRESHPC_BUILD_VERSION 'abc' 非法`（CI 传错值会直接构建失败）。
+- 未验证：CI 真跑一次（`tauri build` 在 runner 上把注入值编译进 release exe、打包步骤 `Contains(version)` 校验）——需 workflow 进 main 后看 Actions。
 
 ## 14. 已知 TODO / 留给下一轮
 
