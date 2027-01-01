@@ -117,6 +117,24 @@ pub fn version_newer(a: &str, b: &str) -> bool {
     false
 }
 
+/// 本 exe 内嵌的「真实构建版本」。
+/// - CI 发版构建：workflow 在 `tauri build` 前注入 `FRESHPC_BUILD_VERSION`（= tag 去掉前导 v，
+///   如 `0.1.0.7`），由 `option_env!` 在编译期写进 exe，与 release tag 一致；
+/// - 本地 dev 构建：没有该环境变量，回退到 Cargo 包版本（`CARGO_PKG_VERSION`，如 `0.1.0`）。
+pub fn current_version() -> &'static str {
+    match option_env!("FRESHPC_BUILD_VERSION") {
+        Some(v) => {
+            let v = v.trim();
+            if v.is_empty() {
+                env!("CARGO_PKG_VERSION")
+            } else {
+                v
+            }
+        }
+        None => env!("CARGO_PKG_VERSION"),
+    }
+}
+
 fn official_repo(cfg: &MirrorsConfig) -> (String, String) {
     let gh = if cfg.official_repo.github.is_empty() {
         "fdvecbtwdh/FreshPC".to_string()
@@ -206,7 +224,7 @@ fn parse_tag_from_url(url: &str) -> Option<String> {
 }
 
 async fn check_inner() -> Result<SelfUpdateInfo, String> {
-    let current = env!("CARGO_PKG_VERSION").to_string();
+    let current = current_version().to_string();
     let cfg = mirrors::load();
     let api = releases_api_url(&cfg);
     let mut errors: Vec<String> = Vec::new();
@@ -281,7 +299,7 @@ fn download_client() -> &'static reqwest::Client {
     C.get_or_init(|| {
         reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(8))
-            .user_agent(format!("FreshPC/{}", env!("CARGO_PKG_VERSION")))
+            .user_agent(format!("FreshPC/{}", current_version()))
             .build()
             .expect("selfupdate client")
     })
@@ -1035,6 +1053,56 @@ mod tests {
         assert!(version_newer("0.1.0", "0.0.9"));
         assert!(!version_newer("", "0.1.0"));
         assert!(version_newer("0.1.0", ""));
+    }
+
+    /// CI 的 4 段版本号（`<tauri.conf.json version>.<GITHUB_RUN_NUMBER>`）比较规则。
+    #[test]
+    fn version_comparison_four_segments() {
+        // 本地 dev 的 exe（0.1.0）看到 CI 发布的 v0.1.0.N → 有更新
+        assert!(version_newer("0.1.0.1", "0.1.0"));
+        assert!(version_newer("v0.1.0.7", "0.1.0"));
+        // CI 的 exe（内嵌 0.1.0.N）看到自己这一版 → 不算有更新
+        assert!(!version_newer("0.1.0.7", "0.1.0.7"));
+        assert!(!version_newer("v0.1.0.7", "0.1.0.7"));
+        // 看到更新的 build 号 → 有更新（按数字比，不是字符串比）
+        assert!(version_newer("0.1.0.8", "0.1.0.7"));
+        assert!(version_newer("0.1.0.100", "0.1.0.99"));
+        assert!(!version_newer("0.1.0.99", "0.1.0.100"));
+        // 4 段与 3 段补齐比较（缺的段按 0）
+        assert!(!version_newer("0.1.0", "0.1.0.0"));
+        assert!(!version_newer("0.1.0.0", "0.1.0"));
+        // 提升语义版本后比所有旧 build 新
+        assert!(version_newer("0.2.0.1", "0.1.0.999"));
+        assert!(!version_newer("0.1.0.999", "0.2.0.1"));
+    }
+
+    /// exe 内嵌的当前版本：格式合法；有 `FRESHPC_BUILD_VERSION` 时等于它，否则回退 `CARGO_PKG_VERSION`。
+    #[test]
+    fn current_version_matches_build_env_or_cargo_pkg_version() {
+        let cur = current_version();
+        let parts: Vec<&str> = cur.split('.').collect();
+        assert!(
+            (parts.len() == 3 || parts.len() == 4)
+                && parts
+                    .iter()
+                    .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())),
+            "current_version() = {:?} 应为 X.Y.Z 或 X.Y.Z.N",
+            cur
+        );
+        match option_env!("FRESHPC_BUILD_VERSION") {
+            Some(v) if !v.trim().is_empty() => assert_eq!(cur, v.trim()),
+            _ => assert_eq!(cur, env!("CARGO_PKG_VERSION")),
+        }
+        // 自检：同一版本不算更新；补零后的同版本也不算；下一个 build 号才算
+        assert!(!version_newer(cur, cur));
+        assert!(!version_newer(&format!("v{}", cur), cur));
+        let mut next: Vec<u64> = parts.iter().map(|p| p.parse().unwrap()).collect();
+        while next.len() < 4 {
+            next.push(0);
+        }
+        next[3] += 1;
+        let next_s = format!("{}.{}.{}.{}", next[0], next[1], next[2], next[3]);
+        assert!(version_newer(&next_s, cur), "{} 应比 {} 新", next_s, cur);
     }
 
     #[test]

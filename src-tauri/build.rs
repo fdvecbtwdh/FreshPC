@@ -3,6 +3,28 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() {
+    // 发版构建版本注入：CI 在 `tauri build` 前设置 `FRESHPC_BUILD_VERSION`（= tag 去掉 v，如 `0.1.0.7`），
+    // 编译期由 `selfupdate.rs::current_version()` 的 `option_env!` 读进 exe；本地 dev 不设时回退 `CARGO_PKG_VERSION`。
+    // 这里只做「设了就必须合法」的校验（格式 X.Y.Z 或 X.Y.Z.N，数字段），并声明 rerun-if-env-changed，
+    // 以免增量/缓存的 target 里残留上一次构建的版本字符串。
+    println!("cargo:rerun-if-env-changed=FRESHPC_BUILD_VERSION");
+    if let Ok(raw) = env::var("FRESHPC_BUILD_VERSION") {
+        let v = raw.trim();
+        if !v.is_empty() {
+            let parts: Vec<&str> = v.split('.').collect();
+            let valid = (parts.len() == 3 || parts.len() == 4)
+                && parts
+                    .iter()
+                    .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
+            if !valid {
+                panic!(
+                    "FRESHPC_BUILD_VERSION '{}' 非法：必须是 X.Y.Z 或 X.Y.Z.N（纯数字段）",
+                    raw
+                );
+            }
+        }
+    }
+
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let repo_root = manifest_dir.parent().unwrap().to_path_buf();
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());

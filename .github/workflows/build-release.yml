@@ -48,9 +48,10 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build Tauri app (single-file exe)
-        run: npm run tauri build
-
+      # Must run BEFORE the build: the version is injected into the exe through
+      # FRESHPC_BUILD_VERSION (read at compile time via option_env! in
+      # src-tauri/src/selfupdate.rs::current_version()), so the built exe reports
+      # exactly the version of the tag/release it is published as.
       - name: Compute version and tag
         id: version
         shell: pwsh
@@ -65,12 +66,20 @@ jobs:
           if ($build -lt 1) { throw "invalid GITHUB_RUN_NUMBER '$env:BUILD_NUMBER'" }
           # 4th numeric segment = workflow run number, so every push gets a new tag.
           # selfupdate.rs compares numerically after dropping a leading "v":
-          #   0.1.0.5 > 0.1.0  (true), 0.1.0.5 > 0.1.0.4 (true)
+          #   0.1.0.5 > 0.1.0  (true), 0.1.0.5 > 0.1.0.4 (true), 0.1.0.5 vs 0.1.0.5 (false)
           $version = "$base.$build"
           $tag = "v$version"
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
           Write-Host "version=$version tag=$tag"
+
+      - name: Build Tauri app (single-file exe)
+        # Embedded as the exe's "current version" (selfupdate.rs current_version()).
+        # Cargo.toml / tauri.conf.json stay at X.Y.Z (Cargo rejects 4-segment
+        # semver, and tauri.conf.json version is the base of the tag).
+        env:
+          FRESHPC_BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: npm run tauri build
 
       - name: Package release assets
         id: package
@@ -92,6 +101,14 @@ jobs:
           $hash = (Get-FileHash "$dir/FreshPC.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $size = (Get-Item "$dir/FreshPC.exe").Length
           if ($size -le 0) { throw "FreshPC.exe is empty" }
+          # The exe must embed the exact release version (FRESHPC_BUILD_VERSION ->
+          # selfupdate.rs current_version()), otherwise check_self_update() would
+          # report an update forever. Rust string literals live as plain UTF-8 bytes.
+          $latin1 = [Text.Encoding]::GetEncoding(28591)
+          $exeText = $latin1.GetString([IO.File]::ReadAllBytes("$dir/FreshPC.exe"))
+          if (-not $exeText.Contains($env:VERSION)) {
+            throw "FreshPC.exe does not embed version '$env:VERSION' (FRESHPC_BUILD_VERSION not picked up?)"
+          }
           "$hash  FreshPC.exe" | Set-Content -Path "$dir/FreshPC.exe.sha256" -Encoding ascii
           $publishedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
           $assetUrl = "https://github.com/$env:REPO/releases/download/$env:TAG/FreshPC.exe"
