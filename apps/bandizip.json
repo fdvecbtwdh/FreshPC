@@ -67,7 +67,8 @@
       "sizeBytes": null,
       "priority": 3,
       "enabled": false,
-      "note": "ARM64 安装包（winget manifest 里的第二个资产），未单独实测"
+      "note": "ARM64 安装包（winget manifest 里的第二个资产），未单独实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     }
   ],
   "backup": {

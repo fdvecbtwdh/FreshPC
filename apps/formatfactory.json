@@ -54,7 +54,8 @@
       "sizeBytes": null,
       "priority": 2,
       "enabled": false,
-      "note": "官网页面上还挂着的旧版链接（4.10.5.0），未单独实测"
+      "note": "官网页面上还挂着的旧版链接（4.10.5.0），未单独实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "official-torrent",
@@ -66,7 +67,8 @@
       "sizeBytes": null,
       "priority": 3,
       "enabled": false,
-      "note": "官网页面上给的 /public/FFSetupLatest.exe.torrent（种子），未实测"
+      "note": "官网页面上给的 /public/FFSetupLatest.exe.torrent（种子），未实测",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     }
   ],
   "backup": {

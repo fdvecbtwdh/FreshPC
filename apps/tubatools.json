@@ -41,7 +41,7 @@
       "priority": 1,
       "enabled": true,
       "note": "官网下载页「立即下载」按钮指向的小飞机网盘分享链接（不限速、无需登录）；页面标版本 2027.01、sha256 6733F8E8992E647B16102A20CFD809476A73F28784E768BA8B43DAED621B8138",
-      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "分享页 200（2769 字节 HTML），未真正下载文件" }
+      "verified": { "at": "2027-01-01", "method": "GET Range 0-1023", "status": 206, "note": "Range GET 分享页拿到 206（页面共 2769 字节 HTML）；只验证了分享页可达，没下载实际安装包" }
     },
     {
       "id": "netdisk-123pan",
@@ -53,7 +53,8 @@
       "sizeBytes": null,
       "priority": 2,
       "enabled": true,
-      "note": "123云盘（主安装包分组，不限速需登录）"
+      "note": "123云盘（主安装包分组，不限速需登录）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-123pan-trad",
@@ -65,7 +66,8 @@
       "sizeBytes": null,
       "priority": 3,
       "enabled": true,
-      "note": "123云盘（传统版分组）"
+      "note": "123云盘（传统版分组）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-baidu-main",
@@ -77,7 +79,8 @@
       "sizeBytes": null,
       "priority": 4,
       "enabled": true,
-      "note": "百度网盘（主安装包，提取码 8888）"
+      "note": "百度网盘（主安装包，提取码 8888）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-baidu-green",
@@ -89,7 +92,8 @@
       "sizeBytes": null,
       "priority": 5,
       "enabled": false,
-      "note": "百度网盘（绿色版 7z 压缩包，提取码 krbf）"
+      "note": "百度网盘（绿色版 7z 压缩包，提取码 krbf）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-tianyi",
@@ -101,7 +105,8 @@
       "sizeBytes": null,
       "priority": 6,
       "enabled": false,
-      "note": "天翼云盘（主安装包，提取码 ztb6）"
+      "note": "天翼云盘（主安装包，提取码 ztb6）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-weiyun",
@@ -113,7 +118,8 @@
       "sizeBytes": null,
       "priority": 7,
       "enabled": false,
-      "note": "腾讯微云（主安装包）"
+      "note": "腾讯微云（主安装包）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     },
     {
       "id": "netdisk-lanzou-old",
@@ -125,7 +131,8 @@
       "sizeBytes": null,
       "priority": 8,
       "enabled": false,
-      "note": "蓝奏云（官网下载页「历史版本」入口）"
+      "note": "蓝奏云（官网下载页「历史版本」入口）",
+      "verified": { "at": "2027-01-01", "method": "none", "status": null, "note": "未单独实测（见 note）" }
     }
   ],
   "backup": {
