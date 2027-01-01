@@ -18,4 +18,10 @@ Windows 新电脑「快速装机」工具：像 Windows 11 设置一样的原生
 
 ## 调研文档
 
-- 待填（UI 技术栈、下载源与镜像 / 测速方案）
+- [UI 技术栈调研](docs/research-ui.md) —— Magpie 实际用的是 WinUI 2.8 + XAML Islands；WinUI 3 体积大；Tauri 2 / Avalonia / WPF 对比与推荐
+- [下载源与镜像 / 测速调研](docs/research-sources.md) —— 官方最新直链、GitHub Release 备份限制、gh-proxy / GitLab 镜像现状、Range 测速与回退、配置结构
+
+## 待定
+
+- UI 技术栈选型（Tauri 2 / Avalonia AOT / WinUI 2.8 XAML Islands / WPF）
+- 要安装的软件清单（等主人给）
