@@ -65,8 +65,8 @@ pub struct SelfUpdateDownload {
     pub sha256_expected: Option<String>,
     /// Some(true)=与 release 的 digest 一致；None=release 没给摘要（未校验）
     pub verified: Option<bool>,
-    /// 下一步提示：已下载到 `file_path`，调用 `apply_self_update`（可传该 filePath）替换自身并重启。
-    /// （字段名保留 `todo` 兼容旧前端，已不是 TODO。）
+    /// 下一步提示：已下载到 `file_path`，在设置→关于点「安装并重启」即调用 `apply_self_update`
+    /// （传该 filePath）替换自身并重启。（字段名保留 `todo` 兼容旧前端，已不是 TODO。）
     pub todo: String,
 }
 
@@ -310,7 +310,7 @@ fn emit(handle: &AppHandle, p: &SelfUpdateProgress) {
 }
 
 /// 下载新版本 exe 到 `%APPDATA%\FreshPC\cache\updates\`（镜像回退）。
-/// 替换自身 TODO：见模块注释。
+/// 下载完成后由前端「安装并重启」调用 `apply_self_update(filePath)` 完成替换 + 重启。
 pub async fn download_self_update(
     handle: &AppHandle,
     asset: Option<&str>,
@@ -505,7 +505,7 @@ pub async fn download_self_update(
             sha256_expected: expected,
             verified,
             todo: format!(
-                "已下载到 {}；调用 apply_self_update（可传 filePath）即可替换自身并重启。",
+                "已下载到 {}；点「安装并重启」即调用 apply_self_update（传该 filePath）替换自身并重启。",
                 final_path.display()
             ),
         });

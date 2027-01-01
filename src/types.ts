@@ -303,6 +303,15 @@ export interface SelfUpdateDownload {
   todo: string;
 }
 
+/** `apply_self_update` 的返回（返回后当前进程约 0.6 秒退出，由更新助手替换 exe 并重启）。 */
+export interface ApplySelfUpdateResult {
+  pid: number;
+  targetExe: string;
+  sourceExe: string;
+  logPath: string;
+  message: string;
+}
+
 export interface SelfUpdateProgress {
   stage: string;
   url: string;

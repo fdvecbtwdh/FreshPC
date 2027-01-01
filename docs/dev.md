@@ -1,6 +1,6 @@
 # 开发文档（Tauri 2 骨架 + Rust 后端核心）
 
-> 更新日期：2027-01-01 · 对应本轮：补完 resolver（`vendor_api` / `scrape_page` / `winget_manifest`）+ 自身更新「替换自身 + 重启」（`apply_self_update`）。前端 UI 还没做，`src/` 里只有占位页。
+> 更新日期：2027-01-02 · 对应本轮：设置→关于自身更新接上 `apply_self_update`（安装并重启）、Win10 缺 WebView2 的启动前检测与提示（`webview2.rs`）、体积预算放宽到 20MB 以内。前端 UI 见 docs/ui.md。
 
 ## 1. 环境与构建
 
@@ -32,7 +32,7 @@ cd src-tauri && cargo test live_ -- --ignored --nocapture --test-threads=1   # �
 
 - `tauri.conf.json` 里 `bundle.active = false`、`targets = []`：只产出 exe，不生成 NSIS/MSI 安装器。
 - exe 是唯一的运行文件：前端 `dist/` 资源 + `apps/*.json` + `mirrors.json` 都在编译时内嵌（`build.rs` 把仓库 `apps/` 与 `mirrors.json` 拷到 `OUT_DIR` 后 `include_str!`），运行时不需要旁边放任何文件。
-- 依赖 WebView2（Win11 自带；Win10 缺 WebView2 时的处理留待后续）。
+- 依赖 WebView2（Win11 自带）；Win10 缺 WebView2 时启动前检查注册表并弹原生提示框（可打开微软官方下载页），见 §11.1。
 
 ## 2. 目录结构
 
@@ -48,7 +48,7 @@ src-tauri/
   capabilities/default.json                                  仅 core:default
   icons/                                                     32x32.png / 128x128.png / icon.ico（脚本生成）
   src/
-    main.rs            入口（release 无控制台窗口）
+    main.rs            入口（release 无控制台窗口；先判 `--freshpc-apply-update` 助手模式，再查 WebView2，最后 `run()`）
     lib.rs             Tauri commands 注册 + 启动后台刷新 + live 测试
     paths.rs           %APPDATA%\FreshPC\* 路径、原子写 JSON
     settings.rs        设置读写（settings.json）
@@ -63,6 +63,7 @@ src-tauri/
                        低速切源、sha256 校验
     install.rs         静默安装计划 + ShellExecuteExW(runas) 提权执行
     selfupdate.rs      check_self_update / download_self_update / apply_self_update（助手中转替换自身 + 重启）
+    webview2.rs        Win10 缺 WebView2 Runtime 的启动前检查（注册表 pv）+ 原生消息框 + 打开微软下载页（§11.1）
 ```
 
 ## 3. 运行期数据目录（`%APPDATA%\FreshPC\`）
@@ -222,7 +223,7 @@ src-tauri/
   - `src-tauri/build.rs` 校验该变量（必须是 `X.Y.Z` 或 `X.Y.Z.N` 的纯数字段，否则构建失败）并输出 `cargo:rerun-if-env-changed=FRESHPC_BUILD_VERSION`（避免缓存的 target 复用旧版本字符串）。`Cargo.toml` / `tauri.conf.json` 保持 `0.1.0` 不动（Cargo 不认 4 段 semver，`tauri.conf.json` 是 tag 的 base）。
 - `download_self_update(asset?)`：选 release 里的 exe 资产（默认优先名字含 FreshPC 的 `.exe`），走直连 + 前缀镜像回退，流式下到 `%APPDATA%\FreshPC\cache\updates\<name>`，进度事件 `selfupdate://progress`（`{stage, url, downloaded, total, speedBps, percent, message}`）。
   - release 资产带 `digest`（`sha256:<hex>`）就校验，不匹配直接丢弃；没有则 `verified=null`（未校验）。同一时间只允许一个自更新下载。
-  - 返回的 `todo` 字段现在只是提示「已下载到 filePath，调用 apply_self_update」。
+  - 返回的 `todo` 字段是面向用户的下一步提示（「已下载到 filePath；点『安装并重启』即调用 apply_self_update」），字段名保留兼容。
 - `apply_self_update(filePath?)`：**替换自身 + 重启**（Windows 下运行中的 exe 不能自覆盖 → 用新 exe 自己当中转助手）：
   1. 目标 = 当前进程 exe（`std::env::current_exe()`）；新文件 = 传入的 `filePath`，不传则取 `cache\updates\` 下最近修改的 `.exe`（优先名字含 `FreshPC`，忽略 `.part`/`.old`/`.new`）。**只接受 `cache\updates\` 目录下的文件**（拒绝任意路径的 exe）；校验新文件是 PE（`MZ` + `PE\0\0`），且不等于当前 exe。进程内用原子标志防止重复触发（`自身更新替换已在启动中`）。
   2. 以**新 exe 自身**带参数再起一个进程（`Command` + `OsString`，不走 shell，路径含空格/中文没问题）：
@@ -234,6 +235,27 @@ src-tauri/
      - 任一步失败：删掉半成品，把 `.old` 改名回 `<target>` 回滚，然后重新拉起旧版本；成功则删除 `.old` 并拉起新版本。
   5. 全过程（请求、等待、替换、回滚、重启、退出码）追加写 `%APPDATA%\FreshPC\cache\updates\apply.log`。
   - 说明：从「还没有助手逻辑的旧版本」跨到新版本时，替换本身由**新 exe** 执行，所以只要下载到的新版本带这段逻辑就能用；非 Windows 平台 `wait_for_pid_exit` 直接返回（仅理论上可用，本机只验证 Windows）。
+- 前端接线（本轮，`src/main.ts` / `src/settings-page.ts` / `src/types.ts`）：设置 → 关于「检查更新 → 下载更新 → **安装并重启**」。
+  - 「安装并重启」按钮在 `download_self_update` 返回 `result` 后才可点；点击调用 `apply_self_update { filePath: result.filePath }`（`filePath` 即下载落地的 `cache\updates\<name>`，后端校验必须在该目录下，见上）。
+  - 调用中：按钮转 spinner「正在安装并重启…」+ 结果区「正在启动更新助手并重启…」，所有按钮/资产下拉禁用；返回成功（`ApplySelfUpdateResult`）后显示「正在重启…」+ 助手 message / `sourceExe → targetExe` / `logPath`，按钮保持禁用（当前进程约 0.6s 后退出并由助手重启）；后端返回 `Err`（如文件不在 `cache\updates`、PE 校验失败、助手启动失败）则在结果区显示红色「安装更新失败：…」，按钮恢复可重试。
+  - 下载完成后下载按钮文案变「重新下载」，重新检查 / 重新下载会清掉 `applied/appliedError` 状态。`download_self_update` 返回的 `todo` 文案改为面向用户的下一步提示。
+  - 没有新增后端命令 / 参数：`apply_self_update { filePath? }` 与 `download_self_update` 的 `filePath` 字段沿用既有实现（见 §12）。
+
+### 11.1 Win10 缺 WebView2 的启动前检查与提示（`webview2.rs`）
+
+- 时机：`main()` 里在 `--freshpc-apply-update` 助手判断之后、`freshpc_lib::run()`（创建 Tauri 窗口）之前调用 `freshpc_lib::prompt_if_missing_webview2()`；返回 `true`（缺运行时、已弹过提示）就 `exit(1)`，不启动 Tauri（否则窗口建不出来：白屏 / 直接退出）。
+- 检测（照微软文档）：读注册表 `pv`（`REG_SZ` / `REG_EXPAND_SZ`），候选路径 `REG_PATHS`（4 条）：
+  - `HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`（64 位 Windows 机器级）
+  - `HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`（32 位 Windows 机器级 / 64 位原生位置）
+  - `HKCU\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`（用户级）
+  - `HKCU\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}`（额外兜底）
+  - `pv` 合法 = 非空、各段数字、至少一段 > 0（`0.0.0.0` / 空 / 解析失败 = 未安装）；任一候选路径合法即视为已安装。用 `windows-sys` 的 `RegOpenKeyExW` / `RegQueryValueExW` / `RegCloseKey`，不额外起进程。
+- 缺失时：`MessageBoxW`（`MB_YESNO | MB_ICONWARNING | MB_SETFOREGROUND`，标题「FreshPC · 缺少 WebView2 运行时」，中文说明 + 官方下载地址）：
+  - 选「是」→ `ShellExecuteW("open", https://go.microsoft.com/fwlink/p/?LinkId=2124703)` 用默认浏览器打开微软官方 Evergreen Bootstrapper 下载链接；选「否」直接退出；两种情况都退出（退出码 1）。
+  - **方案取舍**：不内嵌也不自己下载执行 bootstrapper（不把二进制塞进 exe、不执行从网络拿的 exe、不受代理/证书影响），官方 fwlink 由微软维护；用户下载安装 WebView2 Runtime 后重新打开 FreshPC 即可。代价是多一步人工点击（不是全自动安装）。
+  - 只新增 `windows-sys` 的 `Win32_UI_WindowsAndMessaging` feature（`MessageBoxW` 等常量；`ShellExecuteW` 已有 `Win32_UI_Shell`），没有新 crate。
+- 本机模拟：环境变量 `FRESHPC_SIMULATE_NO_WEBVIEW2=1`（也认 `true`/`yes`/`on`）强制判定为「没有 WebView2」，走一遍真实弹框（弹框正文会注明这是环境变量模拟）并退出。
+- 单测（`webview2::tests`，5 个）：`pv_validity_cases`（0.0.0.0 / 空 / 非法格式 / 正常版本）、`runtime_installed_with_any_valid_registry_candidate`（全部缺失 / 只有 0.0.0.0 / HKLM、HKCU 任一命中 / 一条无效一条有效）、`registry_paths_cover_documented_locations`（含文档里的两个 64 位路径与 fwlink 前缀）、`simulate_env_parsing`、`registry_smoke_reads_this_machine`（打印本机真实 pv；本机查到 `HKLM\...\WOW6432Node\...` 的 `pv=159.0.4402.78`，`runtime_installed()=true`）。
 
 ## 12. Tauri 命令一览（`invoke`）
 
@@ -422,16 +444,33 @@ src-tauri/
   有 loading）；`detect` 子串匹配在极端机器上可能误报（已配 publisher 过滤）；子集检测失败只 toast，
   旧徽标保留到下一次全量检测/重新检测。
 
+**2027-01-02 补：自更新 UI 接 `apply_self_update` + Win10 缺 WebView2 处理 + 体积预算放宽**
+
+- 自更新 UI（`src/settings-page.ts` / `src/main.ts` / `src/types.ts` / `docs/ui.md` §6.4）：下载完成后出现可点的「安装并重启」→ `apply_self_update { filePath }`；调用中/成功（「正在重启…」）/失败（红色错误）三态 + 按钮禁用联动；未新增后端命令/参数，沿用 `apply_self_update { filePath? }`；`selfupdate.rs` 里下载返回的 `todo` 文案改成面向用户的「点『安装并重启』…」（字段名保留）。
+- Win10 缺 WebView2：新增 `src-tauri/src/webview2.rs`（+ `lib.rs` 导出 `prompt_if_missing_webview2()`、`main.rs` 在 `run()` 前调用），`Cargo.toml` 的 `windows-sys` 加 `Win32_UI_WindowsAndMessaging` feature；检测/弹框/模拟/单测见 §11.1。
+- 体积预算：按主人要求放宽到 **exe 20MB 以内即可**，不再为体积抠（当前 3.59MB）。
+- 验证（2027-01-02）：
+  - `npm run build`（`tsc --noEmit && vite build`）：**exit 0**；`dist/index.html` 0.71 KB、`dist/assets/index-*.css` 33.05 KB（gzip 6.49 KB）、`dist/assets/index-*.js` 67.91 KB（gzip 20.96 KB）。
+  - `cargo test`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`，`APPDATA` 指到临时空目录做隔离）：**91 passed, 0 failed, 7 ignored**（exit 0；上轮 86 + 本轮 webview2 5 个）。
+    - 注：不隔离 `APPDATA` 直接跑时 `detect::tests::detect_installed_smoke_real_sources` 会失败（`res.len()=14 != 34`）——原因是本机 `%APPDATA%\FreshPC\catalog\index.json` 还是早先留下的 14 条旧缓存，`detect_installed` 走 `catalog::load_index()` 优先读缓存；与本轮改动无关，隔离 `APPDATA`（让内嵌 34 条生效）或清掉那份缓存即通过。
+  - `npm run tauri build`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`）：**exit 0**，产物 `F:\freshpc-core2-target\release\freshpc.exe` **3,767,808 字节（3.59 MB）**（上轮 3,764,736 → +3,072 字节；20MB 预算内）。
+  - 前端 UI 行为（mock 后端 + Edge headless CDP 自动点，harness 在仓库外 `%TEMP%\freshpc-ui2-harness`，本轮补了 `apply_self_update` mock：第一次抛错、第二次成功）：检查更新 → 下载更新后「安装并重启」由禁用变可点、下载按钮变「重新下载」；点第一次显示红色「安装更新失败：模拟失败…」且按钮恢复可点；点第二次显示「正在重启…」+ 调用参数 `filePath` 与下载结果一致，检查/下载/安装按钮全部禁用（脚本输出 `PASS=true`，exit 0）。
+  - 模拟缺 WebView2（release exe，`FRESHPC_SIMULATE_NO_WEBVIEW2=1`）：进程停在 `MessageBoxW`（`FindWindow('#32770','FreshPC · 缺少 WebView2 运行时')` 命中，进程存活，确认弹框出现）；不带环境变量正常启动：进程存活、窗口标题 `FreshPC`（未弹框）。
+- 未验证 / 已知限制：
+  - `apply_self_update` 在真实窗口里点「安装并重启」的端到端（需要真的发布一个新 Release 并被旧 exe 下载、替换自身、重启）没做；替换阶段失败（`apply.log` 里记录、旧版本被重新拉起）时的 UI 提示也没做（UI 只显示调用阶段返回的错误）。
+  - Win10 真缺 WebView2 的场景无法在本机（Win11 自带 `pv=159.0.4402.78`）复现：只验证了单测 + 环境变量模拟触发弹框；弹框里选「是」→ ShellExecute 打开微软下载页 → 实际安装 WebView2 的流程没实测。
+  - 环境变量模拟路径在 release（windows 子系统、无控制台）下不会打印任何东西，只弹框；自动化/脚本里用它时要提前知道会阻塞等用户点消息框。
+
 ## 14. 已知 TODO / 留给下一轮
 
 - ~~`resolver` 的 `vendor_api` / `scrape_page` / `winget_manifest`~~（已完成，见 §7）。剩余：
   - huorong 仍是 `redirect`（页面抓取未单独实现，rolling PHP 302 已够用）；
   - winget manifest 的版本目录列表在 GitHub API 限流时退回「清单观测版本目录」（不会自动拿到更新版本的目录）；做到完全自动可加 GitHub token 或解析 `github.com/.../tree/master` 页面；
   - scrape_page 对纯 JS 前端渲染的页面无效（需要直接给出链接的 SSR HTML，例如 nvidia 的页面）。
-- ~~自身更新的「替换自身 + 重启」~~（已完成 `apply_self_update`，见 §11）。剩余：
-  - 更新替换只能在真实运行 + 已发布新 Release 的环境做端到端实测（本轮单测覆盖 PE 校验 / 替换 / 回滚 / 参数解析，未在 CI 里自动跑「替换自己」）；
-  - 替换失败时的 UI 提示（前端读 `apply.log` / 页面提示）。
-- 体积：3.39MB（上轮 3.25MB；略超 1–3MB 目标），主要来自 reqwest + 原生 TLS 栈 + Tauri runtime，本轮 `scrape_page` 的 `regex-lite` + 新逻辑约 +0.14MB；进一步压缩可考虑换更小的 HTTP 实现（WinHTTP/windows-sys）。
+- ~~自身更新的「替换自身 + 重启」+ UI 接线~~（已完成：`apply_self_update` 见 §11，设置→关于「安装并重启」见 §11 / docs/ui.md §6.4）。剩余：
+  - 更新替换只能在真实运行 + 已发布新 Release 的环境做端到端实测（单测覆盖 PE 校验 / 替换 / 回滚 / 参数解析，UI 走 mock 验证；未在 CI 里自动跑「替换自己」）；
+  - 替换阶段失败的界面提示（"替换失败/已回滚" 只在 `cache\updates\apply.log` 里；旧版本会被助手重新拉起，UI 目前只显示 `apply_self_update` 调用阶段返回的错误）。
+- ~~体积：略超 1–3MB 目标~~ —— 体积预算已放宽到 **exe 20MB 以内**（当前 3.59MB，已满足），不再为体积抠。
 - zip 安装器（dragonkms）与未知静默参数安装器（huorong / opencode）的人工流程（UI 提示 + 打开文件位置）。
 - 安装器静默参数逐个实测（docs/apps.md §4）。
 - ~~前端 UI（Fluent 观感）~~（已完成：详情页 + 底部已勾选固定区 + 已安装检测，见 docs/ui.md / 本轮记录）。
@@ -440,4 +479,5 @@ src-tauri/
   `detect_installed` 目前只做「是否已装 + 版本」，不做「是否有更新版本」比较。
 - GitHub Actions CI（另一个 worker）。
 - 镜像健康探测 / `lastProbe` 回写（mirrors.json 里预留字段）。
-- Win10 缺 WebView2 的提示/处理。
+- ~~Win10 缺 WebView2 的提示/处理~~（已完成，见 §11.1；真缺环境 + 点「是」后的安装流程仍未实测）。
+- Win10 真缺 WebView2 的环境验证（本机 Win11 自带，只有单测 + `FRESHPC_SIMULATE_NO_WEBVIEW2=1` 模拟）。

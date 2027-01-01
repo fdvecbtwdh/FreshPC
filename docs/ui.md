@@ -1,6 +1,6 @@
 # 前端 UI（Fluent / Windows 11「设置」风格）
 
-> 更新日期：2027-01-01 · 对应 `src/`：vanilla TS + Vite，**零额外运行时依赖**（只有已有的 `@tauri-apps/api`）。
+> 更新日期：2027-01-02 · 对应 `src/`：vanilla TS + Vite，**零额外运行时依赖**（只有已有的 `@tauri-apps/api`）。
 > 不引用任何外部 CDN 字体 / 图标，完全离线可用。
 
 ## 1. 文件结构
@@ -21,7 +21,7 @@ src/styles.css        Fluent 视觉：设计变量（深浅色）、Mica 近似�
 ```
 
 构建产物（`npm run build`）：`dist/index.html` ≈ 0.71 KB、`dist/assets/*.css` ≈ 33.05 KB（gzip 6.49 KB）、
-`dist/assets/*.js` ≈ 65.23 KB（gzip 20.41 KB），最终被内嵌进单文件 exe。
+`dist/assets/*.js` ≈ 67.91 KB（gzip 20.96 KB），最终被内嵌进单文件 exe。
 
 ## 2. 界面结构
 
@@ -202,8 +202,19 @@ src/styles.css        Fluent 视觉：设计变量（深浅色）、Mica 近似�
   条件不满足时禁用并在 `title` 说明原因（未检查 / 已是最新 / 没有资产）。
   调用 `download_self_update { asset }`，监听 `selfupdate://progress` 显示进度条/阶段/速度/已下载字节/消息。
   完成后显示结果面板：资产名、大小、`当前 → 最新`、sha256 校验结果（`verified` 为 `null` 注明 release
-  未提供摘要）、`filePath`，以及 `todo` 说明（**替换自身仍是后端 TODO，UI 明确提示「只下载到缓存目录」**）。
+  未提供摘要）、`filePath`，以及后端 `todo` 的下一步提示；下载完成后下载按钮文案变「重新下载」。
   失败显示红色错误行。
+- **「安装并重启」**按钮（`#btn-self-apply`，与「下载更新」同一行；下载完成前禁用，`title` 提示先下载）：
+  - 点击 → `invoke("apply_self_update", { filePath: result.filePath })`（`result.filePath` 即下载到
+    `%APPDATA%\FreshPC\cache\updates\<name>` 的文件；`apply_self_update` 只接受该目录下的文件）。
+  - 调用中：按钮 spinner「正在安装并重启…」，结果区多一行「正在启动更新助手并重启…」，检查/下载/安装按钮
+    与资产下拉全部禁用。
+  - 成功（`ApplySelfUpdateResult`）：按钮变「正在重启…」并保持禁用，结果区显示「正在重启… 本应用即将退出，
+    更新助手会替换程序本体并自动重新打开 FreshPC。」+ 助手 `message` + `sourceExe → targetExe` + `logPath`；
+    当前进程约 0.6 秒后退出，由更新助手替换 exe 并重启（失败自动回滚，见 docs/dev.md §11）。
+  - 失败（后端返回错误，如文件不在 `cache\updates`、PE 校验失败、助手启动失败）：结果区显示红色
+    「安装更新失败：…」，按钮恢复可点击重试。
+  - 重新「检查更新」或「重新下载」会清掉上次的安装状态（`applied` / `applyError`）。
 
 ## 7. 启动刷新与事件
 
@@ -232,7 +243,7 @@ src/styles.css        Fluent 视觉：设计变量（深浅色）、Mica 近似�
 | 刷新列表 | `refresh_catalog`（事件 `catalog://updated` / `catalog://update-failed`） |
 | 刷新镜像 | `refresh_mirrors`（事件 `mirrors://updated`） |
 | 设置页候选源 | `resolve_sources` |
-| 检查 / 下载自身更新 | `check_self_update`、`download_self_update`（`selfupdate://progress`） |
+| 检查 / 下载 / 安装自身更新 | `check_self_update`、`download_self_update`（`selfupdate://progress`）、`apply_self_update { filePath }` |
 | 镜像列表 | `get_mirrors` |
 
 ## 9. 验证
@@ -262,11 +273,28 @@ src/styles.css        Fluent 视觉：设计变量（深浅色）、Mica 近似�
      真实后端的 `detect_installed` 由 `cargo test` 的 `detect_installed_smoke_real_sources` 在本机真实
      注册表 + `winget list` 上验证过（本机命中 24 个 winget 应用），真实详情页的 `get_app`/`resolve_sources`
      走的是既有后端命令（单测/live 记录见 docs/dev.md §13）。
+5. **2027-01-02 补（自身更新「安装并重启」UI）**：
+   - `npm run build`（exit 0）：`dist/index.html` 0.71 KB、`dist/assets/index-*.css` 33.05 KB（gzip 6.49 KB）、
+     `dist/assets/index-*.js` 67.91 KB（gzip 20.96 KB）。
+   - `cargo test`（`CARGO_TARGET_DIR=F:\freshpc-core2-target`，`APPDATA` 隔离到临时空目录，exit 0）：
+     **91 passed, 0 failed, 7 ignored**（docs/dev.md §13 本轮记录）。
+   - `npm run tauri build`（exit 0）：`F:\freshpc-core2-target\release\freshpc.exe` = **3,767,808 字节（3.59 MB）**。
+   - 自动化的设置页「关于」流程（mock 后端 + Edge headless CDP，harness 在仓库外 `%TEMP%\freshpc-ui2-harness`，
+     mock 了 `apply_self_update`：第一次抛错、第二次成功）：检查更新 → 下载完成后「安装并重启」从禁用变可点、
+     下载按钮变「重新下载」；第一次点击显示红色「安装更新失败：模拟失败…」且按钮恢复可点；第二次点击显示
+     「正在重启…」+ 助手 message / 替换路径 / 日志路径，传入参数 `filePath` 等于下载结果里的路径，检查/下载/
+     安装按钮全部禁用（脚本断言 `PASS=true`，exit 0）。
+   - 未验证：真实 exe 里点「安装并重启」的端到端（需发布新 Release 并被旧版本下载、替换自身、重启）；替换
+     阶段失败（`apply.log` 回滚/重新拉起）的界面提示。
 
 ## 10. 已知限制 / 留待后续
 
-- 自身更新只到「下载到缓存目录」（后端 TODO），UI 已明确说明；未提供「打开文件位置」按钮（没有
-  opener 插件/权限，纯前端无法安全打开资源管理器）。
+- 自身更新：UI 已接上「安装并重启」（`apply_self_update`），调用后应用会退出/重启（界面显示「正在重启…」，
+  进程约 0.6 秒后由更新助手替换并重新打开）；未提供「打开文件位置」按钮（没有 opener 插件/权限，纯前端无法
+  安全打开资源管理器）。真机点「安装并重启」的端到端没在发布环境实测；替换阶段失败只在
+  `%APPDATA%\FreshPC\cache\updates\apply.log`（旧版本会被助手重新拉起），界面不展示该日志。
+- Win10 缺 WebView2 的提示框由 Rust 在创建 Tauri 窗口前弹出（原生 `MessageBoxW`，见 docs/dev.md §11.1），
+  不走前端界面；本机 Win11 自带 WebView2，真缺环境未实测（只有单测 + `FRESHPC_SIMULATE_NO_WEBVIEW2=1` 模拟）。
 - release URL / 官网 URL 只显示为可选文本，不在 WebView 里打开外链。
 - 详情页每次选中程序会在后台调一次 `resolve_sources`（按 id 缓存；已解析过的不会重复请求）；
   若用户只关心简介/是否已装，这次解析可能带来一次网络请求（失败不影响主区域）。
