@@ -226,17 +226,24 @@ src-tauri/
 
 事件监听需要 `core:event:default`（`capabilities/default.json` 里的 `core:default` 已包含）。
 
-## 13. 验证记录（本轮）
+## 13. 验证记录（本轮，2027-01-01）
 
-- `cargo test`（单元测试，不联网）：38 个通过。
-- `cargo test live_ -- --ignored --nocapture --test-threads=1`（联网集成）：见 README「构建与验证」。
-- `npm run tauri build`：exit 0，产物路径/大小见 README。
+- `cargo test`（单元测试，不联网）：**40 passed, 0 failed, 5 ignored**。
+- `cargo test live_ -- --ignored --nocapture --test-threads=1`（联网集成，5 个全过，81.7s）：
+  - `live_refresh_mirrors_and_catalog`：`mirrors.json` 更新成功（走 jsdelivr 回退，raw 没拿到）；`refresh_catalog` 14/14 个程序全部更新、`failed=[]`（走 jsdelivr 回退，15.7s）。
+  - `live_resolve_github_latest_asset`：clash-party 从 `latest.yml` 解析到 `version=2.0.6`，7 个候选（1 官方 GitHub + 6 个 gh-proxy 前缀镜像）。
+  - `live_probe_steam_sources`：4 个 Steam CDN 都返回 206（本机网络慢，~30–40KB/s，`accepted=false` 符合阈值预期；兜底顺序仍按 priority）。
+  - `live_download_steam`：下载 `SteamSetup.exe` 2,380,800 字节，sha256 `7d3654…2bcb` 与清单一致，`verified=Some(true)`，源 `official-akamai`（一把过；本机平均 104KB/s，刚好高于阈值）。
+  - `live_check_self_update`：GitHub API 返回 404（仓库还没发 Release，CI 是另一个 worker），回退 `releases/latest` 页面也拿不到 tag → 返回明确错误；符合「有 Release 后才有数据」的现状。
+- `npm run tauri build`：**exit 0**，产物 `src-tauri/target/release/freshpc.exe`，**3,411,968 字节（3.25 MB）**。初版 4.65MB，去掉 `regex`（改手写 YAML/URL 解析）、`opt-level="z"`、关掉 tauri 默认的 x11/dbus 特性后降到 3.25MB。
 - `apps/*.json` 数据未改动（本轮只新增代码 + mirrors.json + 文档）。
+- 独立代码审查（reviewer 子代理）后修的几处：`fs::rename` 在 Windows 上目标已存在时的兜底替换 + 唯一临时文件名、下载低速窗口改用配置的 `windowMs`（3s）并补单测、刷新进程内互斥、`index.json` 的 `file` 字段只允许 `apps/<id>.json`、自更新下载校验 release `digest` + 并发锁、Windows 参数 quoting 按 `CommandLineToArgvW` 规则。
 
 ## 14. 已知 TODO / 留给下一轮
 
 - `resolver` 的 `vendor_api`（sunlogin）、`scrape_page`（radmin-vpn / pdfgear / audiorelay / nvidia-app / huorong 页面）、`winget_manifest`（epic-games）。
 - 自身更新的「替换自身 + 重启」。
+- 体积：3.25MB（略超 1–3MB 目标），主要来自 reqwest + 原生 TLS 栈 + Tauri runtime；进一步压缩可考虑换更小的 HTTP 实现（WinHTTP/windows-sys）。
 - zip 安装器（dragonkms）与未知静默参数安装器（huorong / opencode）的人工流程（UI 提示 + 打开文件位置）。
 - 安装器静默参数逐个实测（docs/apps.md §4）。
 - 前端 UI（Fluent 观感）——另一个 worker。
